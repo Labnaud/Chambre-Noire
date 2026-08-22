@@ -6,7 +6,7 @@ provenance; none of that numbering carries over, so the same number appears
 twice in this file with different dates. Chambre Noire's releases are the ones
 above that heading.
 
-## [Unreleased]
+## [1.4.1] - 2026-08-22
 
 ### Fixed
 - **Loading a recipe brings its score.** *Reload settings*, the auto-fill on
