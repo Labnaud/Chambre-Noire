@@ -272,9 +272,15 @@ function App() {
    * espresso lands on the same time by construction. Correct it on the shot if
    * a particular brew ran long.
    *
-   * Taste, strength, score and notes are still left empty. Those are judgements
-   * about a cup, and no cup has been drunk yet. Dose carries over so the bag
-   * maths stays exact, which is the usual reason for logging one of these.
+   * It also carries the verdict: rating and strength. A repeat of a dialled-in
+   * recipe is the same brew by intent, and leaving them off did real damage --
+   * the new shot became the latest one for that bean, which ended the sweet-spot
+   * state and made Smart Barista ask you to rate a cup you had not meant to
+   * assess.
+   *
+   * Score and notes stay empty. Those describe how good a particular cup was
+   * and what it tasted of, which is the part that genuinely varies between two
+   * brews of the same recipe.
    */
   const logAgainFromRecipe = (recipe: ShotLog) => {
     addShot({
@@ -290,6 +296,8 @@ function App() {
       doseIn: recipe.doseIn,
       doseOut: recipe.doseOut,
       extractionTime: recipe.extractionTime,
+      rating: recipe.rating,
+      strength: recipe.strength,
       drink: recipe.drink,
       milkType: recipe.milkType,
       milkMl: recipe.milkMl,

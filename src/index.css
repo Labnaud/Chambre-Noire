@@ -6613,6 +6613,11 @@ textarea:focus-visible {
   display: none;
 }
 
+.note-line__text--empty {
+  color: var(--color-subtle);
+  font-style: italic;
+}
+
 .note-line__full {
   margin: 0.1rem 0 0;
   font-size: var(--text-sm);

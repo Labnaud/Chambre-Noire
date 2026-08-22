@@ -52,6 +52,15 @@ export default function MethodNotes({ bean, beanName, method, dialedIn, onUpdate
                     <span className="note-line__text">{stored}</span>
                     <Icons.Edit />
                 </button>
+            ) : !open ? (
+                /* With no note stored this used to render its editor open, so the
+                   form showed two empty text boxes and neither said which was
+                   which. It asks first now. */
+                <button type="button" className="method-notes__display note-line__row" onClick={() => setOpen(true)}>
+                    <span className="note-line__label">As {method}</span>
+                    <span className="note-line__text note-line__text--empty">Add a note</span>
+                    <Icons.Edit />
+                </button>
             ) : (
                 <>
                     <label className="method-notes__label" htmlFor="method-notes-field">

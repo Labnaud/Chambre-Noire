@@ -6,6 +6,21 @@ provenance; none of that numbering carries over, so the same number appears
 twice in this file with different dates. Chambre Noire's releases are the ones
 above that heading.
 
+## [1.3.1] - 2026-08-22
+
+### Fixed
+- **Logging a repeat no longer un-dials the bean.** *Log again* wrote the shot
+  without a taste, so the repeat became the newest shot for that bean, ended the
+  sweet-spot state and left Smart Barista asking you to rate a cup you never
+  meant to assess. A repeat of a dialled-in recipe is the same brew by intent,
+  so it now carries the recipe's rating and strength. Score and notes stay
+  empty: those describe how good one particular cup was and what it tasted of,
+  which is the part that genuinely differs between two brews of one recipe.
+- **Only one tasting-notes box.** A bean that was dialled in but had no note for
+  that method rendered its note editor already open, so the form showed two
+  empty text boxes and neither said which was which. It now shows an *Add a
+  note* line and opens the editor when asked.
+
 ## [1.3.0] - 2026-08-22
 
 The form is the app, and on a phone it had grown to five screens. This release
