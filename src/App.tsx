@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import type { FormEvent } from 'react';
 import type { ShotLog, Rating, BeanProfile, FavoritesMap, MaintenanceEvent, CaffeineEntry } from './types';
 import { generateId } from './lib/format';
+import { LAST_BACKUP_KEY, backupState, shouldNudge, nudgeMessage } from './lib/backupReminder';
 import { getLogMessage } from './lib/milestones';
 import { getSuggestedSettings } from './lib/suggestions';
 import { getMaintenanceAlerts } from './lib/maintenance';
@@ -350,7 +351,7 @@ function App() {
       waterTempC: form.waterTempC,
       strength: form.rated ? form.strength : undefined,
       rating: form.rated ? rating : undefined,
-      score: form.scored ? form.score : undefined,
+      score: form.rated ? form.score : undefined,
       drink: form.showDrink ? form.drink : undefined,
       milkType: form.showDrink ? form.milkType : undefined,
       milkMl: form.showDrink && form.milkMl ? parseFloat(form.milkMl) : undefined,
@@ -393,10 +394,20 @@ function App() {
 
   const exportData = () => {
     const json = buildJSONBackup(shots, beans, favorites, maintenanceEvents, intake);
-    const date = new Date().toISOString().slice(0, 10);
-    downloadFile(`chambre-noire-backup-${date}.json`, json, 'application/json');
+    const now = new Date();
+    downloadFile(`chambre-noire-backup-${now.toISOString().slice(0, 10)}.json`, json, 'application/json');
+    // Stamped only on a real export, so the reminder counts from the last copy
+    // that actually exists somewhere.
+    saveStorageValue(LAST_BACKUP_KEY, now.toISOString());
+    setLastBackupAt(now.toISOString());
     showToast('Backup exported', 'success');
   };
+
+  const [lastBackupAt, setLastBackupAt] = useState<string | null>(
+    () => localStorage.getItem(LAST_BACKUP_KEY),
+  );
+  const backup = backupState(shots, lastBackupAt);
+  const backupNudge = shouldNudge(backup) ? nudgeMessage(backup) : null;
 
   const exportToCSV = () => {
     if (shots.length === 0) {
@@ -475,7 +486,7 @@ function App() {
       waterTempC: form.waterTempC,
       strength: form.rated ? form.strength : undefined,
       rating: form.rated ? rating : undefined,
-      score: form.scored ? form.score : undefined,
+      score: form.rated ? form.score : undefined,
       drink: form.showDrink ? form.drink : undefined,
       milkType: form.showDrink ? form.milkType : undefined,
       milkMl: form.showDrink && form.milkMl ? parseFloat(form.milkMl) : undefined,
@@ -783,6 +794,7 @@ function App() {
             canUndoImport={importBackup !== null}
             onUndoImport={undoImport}
             fileInputRef={fileInputRef}
+            backupNudge={backupNudge}
             onExportJSON={exportData}
             onExportCSV={exportToCSV}
             onImport={handleImport}

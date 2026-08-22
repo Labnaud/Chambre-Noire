@@ -6,6 +6,29 @@ provenance; none of that numbering carries over, so the same number appears
 twice in this file with different dates. Chambre Noire's releases are the ones
 above that heading.
 
+## [1.4.0] - 2026-08-22
+
+### Added
+- **The app asks the browser to keep its data.** Everything lives in
+  localStorage, which browsers treat as disposable: Safari clears
+  script-writable storage after seven days without a visit, and Chrome evicts
+  under storage pressure. `navigator.storage.persist()` asks this origin to be
+  exempt. It is a request, not a guarantee -- installing the app to the home
+  screen remains the surest protection.
+- **A backup reminder.** Exporting is manual and nothing in the app depends on
+  it, which is exactly why it gets forgotten; the cost only shows up once the
+  data is already gone. Settings now says how much is at stake -- "16 brews
+  logged and never backed up" -- once ten brews have accumulated since the last
+  export, or the last copy is a month old. It counts from the export timestamp
+  rather than a dirty flag, so editing and deleting do not nag.
+
+### Changed
+- **Taste is recorded whole.** The score had its own *Score it / Not scored*
+  toggle, so a shot could say the coffee was balanced without ever saying
+  whether it was worth drinking. Rating and score are two readings of the same
+  cup, and they are now taken together. Skipping still exists at the level where
+  it makes sense: *Taste later* leaves out the whole assessment.
+
 ## [1.3.1] - 2026-08-22
 
 ### Fixed

@@ -6529,6 +6529,26 @@ textarea:focus-visible {
    permanent height to show two sentences. */
 /* Replaces the card heading when a logged shot is open, so the form still says
    what it is before you reach the Update / Cancel buttons at the bottom. */
+.backup-nudge {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin: 0 0 0.75rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-sour) 12%, transparent);
+  color: var(--color-cream);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.backup-nudge .icon {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  color: var(--color-sour);
+}
+
 .editing-banner {
   display: flex;
   align-items: center;

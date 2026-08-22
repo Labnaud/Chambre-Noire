@@ -4,14 +4,21 @@ import Icons from '../Icons';
 interface ScoreInputProps {
     score: number;
     setScore: (v: number) => void;
-    scored: boolean;
-    setScored: (v: boolean) => void;
 }
 
 // How good the cup was, 0-5 in half steps. Deliberately separate from the
 // sour <-> bitter rating: a 4.5 says nothing about which way the shot leaned,
 // and the dial-in engine reads only the rating axis.
-export default function ScoreInput({ score, setScore, scored, setScored }: ScoreInputProps) {
+/**
+ * The score is no longer optional while you are recording a taste. Rating and
+ * score are two readings of the same cup -- which way the extraction leaned,
+ * and whether it was any good -- and letting one be skipped produced shots that
+ * said the coffee was balanced without ever saying it was worth drinking.
+ *
+ * Skipping is still possible, but at the level it belongs: Taste later leaves
+ * out the whole assessment.
+ */
+export default function ScoreInput({ score, setScore }: ScoreInputProps) {
     const stars = [];
     for (let i = 1; i <= SCORE_MAX; i++) {
         const filled = score >= i;
@@ -27,23 +34,12 @@ export default function ScoreInput({ score, setScore, scored, setScored }: Score
         <div className="form-group">
             <div className="rating-header">
                 <label className="form-label" htmlFor="shot-score">Score</label>
-                {scored && (
-                    <span className="score-input__head">
+                <span className="score-input__head">
                         <span className="score-stars" aria-hidden="true">{stars}</span>
                         <span className="score-input__value">{score.toFixed(1)}</span>
-                    </span>
-                )}
-                <button
-                    type="button"
-                    className="rating-later-toggle"
-                    onClick={() => setScored(!scored)}
-                    aria-pressed={!scored}
-                >
-                    {scored ? 'Not scored' : 'Score it'}
-                </button>
+                </span>
             </div>
-            {scored ? (
-                <div className="score-input">
+            <div className="score-input">
                     <input
                         id="shot-score"
                         type="range"
@@ -55,10 +51,7 @@ export default function ScoreInput({ score, setScore, scored, setScored }: Score
                         onChange={(e) => setScore(Number(e.target.value))}
                         aria-valuetext={`${score} out of ${SCORE_MAX}`}
                     />
-                </div>
-            ) : (
-                null
-            )}
+            </div>
         </div>
     );
 }

@@ -15,6 +15,7 @@ interface SettingsModalProps {
     canUndoImport: boolean;
     onUndoImport: () => void;
     fileInputRef: RefObject<HTMLInputElement | null>;
+    backupNudge: string | null;
     onExportJSON: () => void;
     onExportCSV: () => void;
     onImport: (e: ChangeEvent<HTMLInputElement>) => void;
@@ -56,6 +57,7 @@ export default function SettingsModal({
     canUndoImport,
     onUndoImport,
     fileInputRef,
+    backupNudge,
     onExportJSON,
     onExportCSV,
     onImport,
@@ -185,6 +187,14 @@ export default function SettingsModal({
                         )}
 
                         <div className="data-actions">
+                            {/* Backing up is manual and nothing depends on it, which is why it gets
+                                forgotten -- and the cost only shows once the browser has cleared the
+                                data. Shown here, next to the button that fixes it. */}
+                            {backupNudge && (
+                                <p className="backup-nudge">
+                                    <Icons.Lightbulb /> {backupNudge} Export one to keep it safe.
+                                </p>
+                            )}
                             <button className="data-action-btn" onClick={onExportJSON}>
                                 <Icons.Download />
                                 <span>Export Backup</span>

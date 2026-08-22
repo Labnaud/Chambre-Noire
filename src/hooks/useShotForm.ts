@@ -18,7 +18,6 @@ export function useShotForm() {
     const [ratingIndex, setRatingIndex] = useState(BALANCED_RATING_INDEX);
     const [rated, setRated] = useState(true); // false = log without tasting, rate later
     const [score, setScore] = useState(3.5);
-    const [scored, setScored] = useState(true);
     const [notes, setNotes] = useState('');
 
     const [showDrink, setShowDrink] = useState(false);
@@ -56,7 +55,6 @@ export function useShotForm() {
         setMilkTempC('');
         setWaterMl('');
         setRated(true);
-        setScored(true);
     };
 
     /**
@@ -90,11 +88,9 @@ export function useShotForm() {
         setWaterMl(shot.waterMl?.toString() ?? '');
         if (carryTaste) {
             setNotes(shot.notes ?? '');
-            setScored(shot.score !== undefined);
             setScore(shot.score ?? 3.5);
         } else {
             setNotes('');
-            setScored(false);
         }
     };
 
@@ -113,7 +109,6 @@ export function useShotForm() {
         ratingIndex, setRatingIndex,
         rated, setRated,
         score, setScore,
-        scored, setScored,
         notes, setNotes,
         showDrink, setShowDrink,
         drink, setDrink,

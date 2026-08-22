@@ -26,9 +26,9 @@ export default function TasteBlock({ rated, setRated, children }: TasteBlockProp
             </div>
             {rated ? children : (
                 <p className="rating-later-hint">
-                    Logging the brew without tasting it. Strength, rating and score are
-                    skipped &mdash; tap the shot in your history to fill them in once
-                    you&apos;ve drunk it.
+                    Logging the brew without tasting it. Strength, rating, score and
+                    notes are all skipped &mdash; tap the shot in your history to fill
+                    them in once you&apos;ve drunk it.
                 </p>
             )}
         </div>

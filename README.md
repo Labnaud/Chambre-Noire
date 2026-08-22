@@ -16,8 +16,12 @@ outbound requests.
 No install and no sign-up. Add it to your home screen and it works offline.
 
 > [!IMPORTANT]
-> Your data lives in your browser's `localStorage`. Clearing browser data or
-> switching browsers erases it. Use **Export Backup** in Settings to save a copy.
+> Your data lives in your browser's `localStorage`, which browsers treat as
+> disposable — Safari clears it after seven days without a visit, and clearing
+> browser data or switching browsers erases it. The app asks to be exempt from
+> eviction, but the request can be refused: **add it to your home screen**, and
+> use **Export Backup** in Settings. Settings will remind you once enough brews
+> have gone unsaved.
 
 ---
 

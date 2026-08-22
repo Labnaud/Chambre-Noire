@@ -169,8 +169,6 @@ export default function ShotForm({
                 <ScoreInput
                     score={form.score}
                     setScore={form.setScore}
-                    scored={form.scored}
-                    setScored={form.setScored}
                 />
                 <div className="form-group">
                     {/* What the roaster claims sits on the heading's own line,
