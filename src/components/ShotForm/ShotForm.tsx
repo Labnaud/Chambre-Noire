@@ -2,7 +2,6 @@ import type { FormEvent } from 'react';
 import type { ShotLog, BeanProfile, Rating } from '../../types';
 import type { SuggestedSettings } from '../../lib/suggestions';
 import type { useShotForm } from '../../hooks/useShotForm';
-import type { useTimer } from '../../hooks/useTimer';
 import type { useBeanAutocomplete } from '../../hooks/useBeanAutocomplete';
 import { profileFor } from '../../lib/brew';
 import BeanInput from './BeanInput';
@@ -17,10 +16,11 @@ import RatingScale from './RatingScale';
 import ScoreInput from './ScoreInput';
 import DialInJourney from '../DialInJourney';
 import TasteBlock from './TasteBlock';
+import { isDialedIn } from '../../lib/beans';
+import MethodNotes from './MethodNotes';
 
 interface ShotFormProps {
     form: ReturnType<typeof useShotForm>;
-    timer: ReturnType<typeof useTimer>;
     onSubmit: (e: FormEvent) => void;
     onIncrementGrind: () => void;
     onDecrementGrind: () => void;
@@ -45,7 +45,6 @@ interface ShotFormProps {
 
 export default function ShotForm({
     form,
-    timer,
     onSubmit,
     onIncrementGrind,
     onDecrementGrind,
@@ -67,6 +66,12 @@ export default function ShotForm({
     onApplyStartingPoint,
     onUpdateBean,
 }: ShotFormProps) {
+    // The roaster's own description of the bean in the form, matched the same
+    // way Smart Barista matches it.
+    const beanKey = form.beanName.trim().toLowerCase();
+    const beanProfile = beanKey ? beans.find(b => b.name.toLowerCase() === beanKey) : undefined;
+    const roasterNotes = beanProfile?.flavorNotes;
+
     return (
         <form className="shot-form" onSubmit={onSubmit}>
             <BeanInput
@@ -102,7 +107,6 @@ export default function ShotForm({
                 ratingColors={ratingColors}
                 onApply={onApplySuggestion}
                 onApplyStartingPoint={onApplyStartingPoint}
-                onUpdateBean={onUpdateBean}
             repeatRecipe={repeatRecipe}
                 onLogAgain={() => repeatRecipe && onLogAgain(repeatRecipe)}
                 />
@@ -117,26 +121,23 @@ export default function ShotForm({
                 onDecrementGrind={onDecrementGrind}
             />
 
-            <DoseYieldControls
-                show={form.showDose}
-                setShow={form.setShowDose}
-                doseIn={form.doseIn}
-                setDoseIn={form.setDoseIn}
-                doseOut={form.doseOut}
-                setDoseOut={form.setDoseOut}
-                method={form.method}
-            />
-
-            <ShotTimerControls
-                show={form.showTimer}
-                setShow={form.setShowTimer}
-                manualTimeInput={form.manualTimeInput}
-                setManualTimeInput={form.setManualTimeInput}
-                manualTimerValue={form.manualTimerValue}
-                setManualTimerValue={form.setManualTimerValue}
-                timer={timer}
-            method={form.method}
+            {/* Dose, yield and time are the three numbers you read off the scale
+                in one go, so they share a row. */}
+            <div className="brew-numbers">
+                <DoseYieldControls
+                    doseIn={form.doseIn}
+                    setDoseIn={form.setDoseIn}
+                    doseOut={form.doseOut}
+                    setDoseOut={form.setDoseOut}
+                    method={form.method}
                 />
+
+                <ShotTimerControls
+                    manualTimerValue={form.manualTimerValue}
+                    setManualTimerValue={form.setManualTimerValue}
+                    method={form.method}
+                />
+            </div>
 
             <DrinkControls
                 show={form.showDrink}
@@ -171,21 +172,48 @@ export default function ShotForm({
                     scored={form.scored}
                     setScored={form.setScored}
                 />
+                <div className="form-group">
+                    {/* What the roaster claims sits on the heading's own line,
+                        directly above where you record what you actually got.
+                        These used to be about one and a half phone screens
+                        apart, which made comparing them a memory exercise. Kept
+                        visibly theirs, never prefilled into the field, so their
+                        words cannot become yours by default. */}
+                    <div className="notes-head">
+                        <label className="form-label" htmlFor="shot-notes">Notes</label>
+                        {roasterNotes && (
+                            <details className="note-line">
+                                <summary>
+                                    <span className="note-line__label">Roaster</span>
+                                    <span className="note-line__text">{roasterNotes}</span>
+                                </summary>
+                                <p className="note-line__full">{roasterNotes}</p>
+                            </details>
+                        )}
+                    </div>
+
+                    {/* How the bean tastes on this method, and the reason not to
+                        write one yet if the pairing is not dialled in. It belongs
+                        beside the other two notes rather than in Smart Barista,
+                        which answers what to brew next. */}
+                    <MethodNotes
+                        key={`${beanProfile?.id ?? 'none'}:${form.method}`}
+                        bean={beanProfile}
+                        beanName={form.beanName}
+                        method={form.method}
+                        dialedIn={isDialedIn(form.beanName, shots, form.method)}
+                        onUpdateBean={onUpdateBean}
+                    />
+                    <textarea
+                        id="shot-notes"
+                        className="form-input form-input--textarea"
+                        rows={2}
+                        placeholder="e.g. Blackcurrant, syrupy, long finish"
+                        value={form.notes}
+                        onChange={(e) => form.setNotes(e.target.value)}
+                    />
+                </div>
             </TasteBlock>
-
-
-
-            <div className="form-group">
-                <label className="form-label" htmlFor="shot-notes">Tasting Notes</label>
-                <textarea
-                    id="shot-notes"
-                    className="form-input form-input--textarea"
-                    rows={2}
-                    placeholder="e.g. Blackcurrant, syrupy, long finish"
-                    value={form.notes}
-                    onChange={(e) => form.setNotes(e.target.value)}
-                />
-            </div>
 
             <div className="form-actions">
                 <button type="submit" className={editingShot ? 'btn-submit btn-submit--edit' : 'btn-submit'}>

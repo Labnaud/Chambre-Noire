@@ -14,6 +14,95 @@ interface BrewSettingControlsProps {
     onDecrementGrind: () => void;
 }
 
+interface DialProps {
+    label: string;
+    value: number;
+    suffix?: string;
+    range: string;
+    min: number;
+    max: number;
+    onStep: (direction: 1 | -1) => void;
+    onType: (n: number) => void;
+    ariaLabel: string;
+}
+
+/**
+ * A number you nudge or type. These were sliders, which cost two full rows each
+ * and were never the way the value got set: a grind moves a step at a time and
+ * a brew temperature is a figure you know, not one you drag to.
+ *
+ * The range stays as a caption, because knowing the scale runs 1 to 80 is the
+ * one thing the slider was genuinely good for.
+ */
+function Dial({ label, value, suffix, range, min, max, onStep, onType, ariaLabel }: DialProps) {
+    const [editing, setEditing] = useState(false);
+    const [draft, setDraft] = useState('');
+
+    const commit = () => {
+        const n = Math.round(Number(draft));
+        if (draft.trim() !== '' && Number.isFinite(n)) onType(Math.min(max, Math.max(min, n)));
+        setEditing(false);
+    };
+
+    return (
+        <div className="dial">
+            <span className="dial__label">
+                {label}
+                <span className="dial__range">{range}</span>
+            </span>
+            <div className="dial__stepper">
+                <button
+                    type="button"
+                    className="dial__btn"
+                    onClick={() => onStep(-1)}
+                    disabled={value <= min}
+                    aria-label={`Decrease ${label.toLowerCase()}`}
+                >
+                    <Icons.Minus />
+                </button>
+
+                {editing ? (
+                    <input
+                        type="number"
+                        inputMode="numeric"
+                        className="dial__value dial__value--input"
+                        min={min}
+                        max={max}
+                        value={draft}
+                        autoFocus
+                        aria-label={ariaLabel}
+                        onChange={(e) => setDraft(e.target.value)}
+                        onBlur={commit}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') { e.preventDefault(); commit(); }
+                            else if (e.key === 'Escape') setEditing(false);
+                        }}
+                    />
+                ) : (
+                    <button
+                        type="button"
+                        className="dial__value"
+                        onClick={() => { setDraft(String(value)); setEditing(true); }}
+                        aria-label={`${ariaLabel} ${value}, tap to type a value`}
+                    >
+                        {value}{suffix}
+                    </button>
+                )}
+
+                <button
+                    type="button"
+                    className="dial__btn"
+                    onClick={() => onStep(1)}
+                    disabled={value >= max}
+                    aria-label={`Increase ${label.toLowerCase()}`}
+                >
+                    <Icons.Plus />
+                </button>
+            </div>
+        </div>
+    );
+}
+
 // The dials you actually turn. These sit after Smart Barista so its
 // suggestion is visible while you set them.
 export default function BrewSettingControls({
@@ -22,110 +111,35 @@ export default function BrewSettingControls({
     waterTempC, setWaterTempC,
     onIncrementGrind, onDecrementGrind,
 }: BrewSettingControlsProps) {
-    const [editingGrind, setEditingGrind] = useState(false);
-    const [grindDraft, setGrindDraft] = useState('');
     const profile = profileFor(method);
-
-    const commitGrind = () => {
-        const n = Math.round(Number(grindDraft));
-        if (grindDraft.trim() !== '' && Number.isFinite(n)) {
-            setGrindSize(Math.min(GRIND_MAX, Math.max(GRIND_MIN, n)));
-        }
-        setEditingGrind(false);
-    };
+    const [tempMin, tempMax] = profile.tempRangeC;
 
     return (
-        <>
-            <div className="form-group">
-                <label className="form-label" htmlFor="shot-grind-size">Grind Size</label>
-                <div className="grind-control">
-                    <button
-                        type="button"
-                        className="grind-control__btn"
-                        onClick={onDecrementGrind}
-                        disabled={grindSize <= GRIND_MIN}
-                        aria-label="Decrease grind size"
-                    >
-                        <Icons.Minus />
-                    </button>
-                    <div className="grind-control__slider-wrap">
-                        <input
-                            id="shot-grind-size"
-                            type="range"
-                            className="slider slider--thick"
-                            min={GRIND_MIN}
-                            max={GRIND_MAX}
-                            value={grindSize}
-                            onChange={(e) => setGrindSize(Number(e.target.value))}
-                        />
-                        {editingGrind ? (
-                            <input
-                                type="number"
-                                inputMode="numeric"
-                                className="grind-control__value grind-control__value--input"
-                                min={GRIND_MIN}
-                                max={GRIND_MAX}
-                                value={grindDraft}
-                                autoFocus
-                                aria-label="Grind size"
-                                onChange={(e) => setGrindDraft(e.target.value)}
-                                onBlur={commitGrind}
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Enter') { e.preventDefault(); commitGrind(); }
-                                    else if (e.key === 'Escape') setEditingGrind(false);
-                                }}
-                            />
-                        ) : (
-                            <button
-                                type="button"
-                                className="grind-control__value"
-                                onClick={() => { setGrindDraft(String(grindSize)); setEditingGrind(true); }}
-                                aria-label={`Grind size ${grindSize}, tap to type a value`}
-                            >
-                                {grindSize}
-                            </button>
-                        )}
-                    </div>
-                    <button
-                        type="button"
-                        className="grind-control__btn"
-                        onClick={onIncrementGrind}
-                        disabled={grindSize >= GRIND_MAX}
-                        aria-label="Increase grind size"
-                    >
-                        <Icons.Plus />
-                    </button>
-                </div>
-                <div className="slider-labels">
-                    <span>{GRIND_MIN} Fine</span>
-                    <span>{GRIND_MAX} Coarse</span>
-                </div>
-            </div>
+        <div className="dial-row">
+            <Dial
+                label="Grind"
+                value={grindSize}
+                range={`${GRIND_MIN} fine – ${GRIND_MAX} coarse`}
+                min={GRIND_MIN}
+                max={GRIND_MAX}
+                onStep={(d) => (d === 1 ? onIncrementGrind() : onDecrementGrind())}
+                onType={setGrindSize}
+                ariaLabel="Grind size"
+            />
 
             {profile.hasWaterTemp && (
-                <div className="form-group">
-                    <div className="rating-header">
-                        <label className="form-label" htmlFor="shot-water-temp">Water Temperature</label>
-                        <span className="temp-readout">{waterTempC} &deg;C</span>
-                    </div>
-                    <input
-                        id="shot-water-temp"
-                        type="range"
-                        className="slider slider--thick"
-                        min={profile.tempRangeC[0]}
-                        max={profile.tempRangeC[1]}
-                        step={1}
-                        value={waterTempC}
-                        onChange={(e) => setWaterTempC(Number(e.target.value))}
-                        aria-valuetext={`${waterTempC} degrees Celsius`}
-                    />
-                    <div className="slider-labels">
-                        <span>{profile.tempRangeC[0]} &deg;C</span>
-                        <span>{profile.tempRangeC[1]} &deg;C</span>
-                    </div>
-                </div>
+                <Dial
+                    label="Temp"
+                    value={waterTempC}
+                    suffix="°"
+                    range={`${tempMin}–${tempMax} °C`}
+                    min={tempMin}
+                    max={tempMax}
+                    onStep={(d) => setWaterTempC(Math.min(tempMax, Math.max(tempMin, waterTempC + d * profile.tempStepC)))}
+                    onType={setWaterTempC}
+                    ariaLabel="Water temperature"
+                />
             )}
-
-        </>
+        </div>
     );
 }

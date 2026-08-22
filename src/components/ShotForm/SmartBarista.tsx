@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import type { BeanProfile, ShotLog, Rating, BrewMethod } from '../../types';
 import type { SuggestedSettings } from '../../lib/suggestions';
-import { getFreshnessAlert, getDaysSinceRoast, isDialedIn } from '../../lib/beans';
+import { getFreshnessAlert, getDaysSinceRoast } from '../../lib/beans';
 import { getBeanInventory } from '../../lib/inventory';
 import { getEspressoStartingPoint, getFreshnessGrindNote, getBaristaTip } from '../../lib/suggestions';
 import { extractionLabel } from '../../lib/ratings';
 import { profileFor } from '../../lib/brew';
 import StartingPointCard from './StartingPointCard';
-import MethodNotes from './MethodNotes';
 import SuggestionCard from '../SuggestionCard';
 import Icons from '../Icons';
 
@@ -24,7 +23,6 @@ interface SmartBaristaProps {
     repeatRecipe: ShotLog | null;
     onLogAgain: () => void;
     onApplyStartingPoint: (doseIn: number, doseOut: number, grind: number) => void;
-    onUpdateBean: (bean: BeanProfile) => void;
 }
 
 // Sits inside the form between the brew shape and the dials: by this point the
@@ -32,7 +30,7 @@ interface SmartBaristaProps {
 // temperature controls it talks about are directly below it.
 export default function SmartBarista({
     beanName, method, beans, shots, lastShot, suggestion,
-    ratingConfig, ratingColors, onApply, repeatRecipe, onLogAgain, onApplyStartingPoint, onUpdateBean,
+    ratingConfig, ratingColors, onApply, repeatRecipe, onLogAgain, onApplyStartingPoint,
 }: SmartBaristaProps) {
     const [openBadge, setOpenBadge] = useState<string | null>(null);
 
@@ -163,21 +161,6 @@ export default function SmartBarista({
                 </button>
             )}
 
-            {profile?.flavorNotes && (
-                <p className="roaster-notes">
-                    <span className="roaster-notes__label">Roaster&apos;s notes</span>
-                    {profile.flavorNotes}
-                </p>
-            )}
-
-            <MethodNotes
-                key={`${profile?.id ?? 'none'}:${method}`}
-                bean={profile}
-                beanName={beanName}
-                method={method}
-                dialedIn={isDialedIn(beanName, shots, method)}
-                onUpdateBean={onUpdateBean}
-            />
         </section>
     );
 }

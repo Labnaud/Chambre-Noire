@@ -43,6 +43,8 @@ and why, illustrated with synthetic demo data.
   proposed as an adjustment -- only as advice
 - An extraction compass plotting each shot by taste and strength, so the walk
   toward the sweet spot is visible
+- The form fills itself when you pick a bean, and a dialled-in brew can be
+  logged again in one tap without opening the form
 - Roast-based starting points for a bean with no history, with a freshness note
 - Best dial-in recall per bean, and a grind-over-time trend sparkline
 - Ratio labels (ristretto / normale / lungo) for espresso-style pulls
@@ -53,11 +55,19 @@ and why, illustrated with synthetic demo data.
 - Caffeine forecast using a half-life pharmacokinetic model, with a bedtime
   target and a decay curve; entries are editable and excludable
 - Rankings by bean, roaster, variety and origin, and median shots to dial in
+- Coffee drunk without an individual brew record, counted per bean, so the bag
+  maths and the lifetime totals reflect what was consumed rather than only what
+  was worth logging
 - Maintenance reminders for cleaning and descaling
+
+**Interface**
+- Built for one hand beside the machine: every parameter is a labelled row with
+  its control on the same line, nothing hidden behind a toggle, and the form
+  opens straight onto the bean field
+- Six themes, 12- or 24-hour time
 
 **Data**
 - Export to JSON or CSV, import from JSON, with one-click undo
-- Six themes, 12- or 24-hour time
 
 ## Keyboard shortcuts
 
@@ -84,7 +94,7 @@ npm run dev      # Vite dev server on http://localhost:5173
 | Command | What it does |
 |---|---|
 | `npm run dev` | Dev server with hot reload |
-| `npm test` | Vitest suite (288 tests) |
+| `npm test` | Vitest suite (305 tests) |
 | `npm run lint` | ESLint |
 | `npm run build` | Type-check, then production build |
 | `npm run preview` | Serve the production build locally |

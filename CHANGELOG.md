@@ -1,8 +1,60 @@
 # Changelog
 
-Chambre Noire starts its own version numbering at 1.0.0. The `1.x` entries below
-it belong to the upstream project this was forked from and are kept for
-provenance; none of that numbering carries over.
+Chambre Noire starts its own version numbering at 1.0.0. The `1.x` entries under
+**Upstream history** belong to the project this was forked from and are kept for
+provenance; none of that numbering carries over, so the same number appears
+twice in this file with different dates. Chambre Noire's releases are the ones
+above that heading.
+
+## [1.3.0] - 2026-08-22
+
+The form is the app, and on a phone it had grown to five screens. This release
+is almost entirely about the shape of it: the same controls, roughly a third of
+the height.
+
+### Changed
+- **Grind and temperature are steppers, not sliders.** A grind moves a step at a
+  time and a brew temperature is a figure you know, so neither was ever set by
+  dragging. The scale survives as a caption beside the name (`1 fine – 80
+  coarse`), which is what the slider was actually good for. Both values are
+  tap-to-type, which temperature previously was not.
+- **Nothing hides behind a disclosure.** Dose, yield and shot time had on/off
+  toggles; every brew has all three, so the toggle only cost a row of chrome and
+  a tap before you could type.
+- **A label and its control share a line** wherever both fit — bean, method,
+  basket, pour pattern, strength, dose, yield, time. Grind sits beside
+  temperature, and dose and yield beside time, on one shared grid so the columns
+  line up between rows.
+- **Both sides of the dial-in comparison are on one line each.** Last tried and
+  try next were two stacked cards; the change now reads across a row.
+- **The taste section reads as one block.** Strength, rating and score each keep
+  their controls on the label's line, the roaster's note shares the heading with
+  *Notes*, and the two read-only notes collapse to a line apiece that expands on
+  tap.
+- **The card heading is gone**, so the bean field is the first thing on the page
+  rather than the fourth. Editing an existing shot says so in a slim banner.
+- **Every number you set is the same size and weight** — grind, temperature,
+  dose, yield, time. They were two different sizes.
+- **The wordmark and the menu button share a row** on a phone. The rule meant to
+  do that set `flex-wrap` and `margin-left: auto` but never `display: flex`, so
+  the heading took a row to itself and pushed the button beneath it.
+
+### Removed
+- **The stopwatch.** Every scale worth brewing on has a timer in it, so the app
+  was offering a worse copy of a tool already on the bench. Times are typed, in
+  minutes and seconds for a filter brew.
+- Two standing explainers that cost 93px on every visit to say something you
+  read once, and the "dial this in first" note — before a pairing is dialled in,
+  the method-note field now simply does not appear.
+
+### Fixed
+- **The card stretched to 527px on a 390px screen.** A collapsed note used
+  `white-space: nowrap`, which makes an element's min-content width the whole
+  sentence; that intrinsic width propagated up and widened everything. The line
+  is clamped instead.
+- The sticky log bar sat 5px proud of the card on each side. It bleeds out by
+  cancelling the card's padding, and the two had drifted apart; both now read
+  one `--card-padding` token.
 
 ## [1.2.0] - 2026-08-21
 

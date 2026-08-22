@@ -4,7 +4,6 @@ export type { Toast } from './useToast';
 export { useConfirm } from './useConfirm';
 export type { ConfirmDialog } from './useConfirm';
 
-export { useTimer } from './useTimer';
 
 export { useShots } from './useShots';
 

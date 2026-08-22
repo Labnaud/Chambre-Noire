@@ -28,7 +28,7 @@ export default function BrewShapeControls({
 
     return (
         <>
-            <div className="form-group">
+            <div className="form-group form-group--inline">
                 <span className="form-label" id="shot-method-label">Method</span>
                 <div className="pill-group" role="group" aria-labelledby="shot-method-label">
                     {BREW_METHODS.map((m) => (
@@ -46,7 +46,7 @@ export default function BrewShapeControls({
             </div>
 
             {profile.hasPourPattern && (
-                <div className="form-group">
+                <div className="form-group form-group--inline">
                     <span className="form-label" id="shot-pour-label">Pour Pattern</span>
                     <div className="pill-group" role="group" aria-labelledby="shot-pour-label">
                         {POUR_PATTERNS.map((p) => (
@@ -101,7 +101,7 @@ export default function BrewShapeControls({
             )}
 
             {method === 'Espresso' && (
-                <div className="form-group">
+                <div className="form-group form-group--inline">
                     <span className="form-label" id="shot-basket-label">Basket Size</span>
                     <div className="pill-group" role="group" aria-labelledby="shot-basket-label">
                         {BASKETS.map((b) => (

@@ -30,9 +30,6 @@ export function useShotForm() {
 
     // Dose/yield and shot time are brew parameters, not optional extras, so
     // they start expanded.
-    const [showTimer, setShowTimer] = useState(true);
-    const [showDose, setShowDose] = useState(true);
-    const [manualTimeInput, setManualTimeInput] = useState(true);
     const [manualTimerValue, setManualTimerValue] = useState<string>('');
     const [doseIn, setDoseIn] = useState<string>(String(profileFor('Espresso').defaultDoseIn));
     const [doseOut, setDoseOut] = useState<string>(String(profileFor('Espresso').defaultDoseOut));
@@ -124,9 +121,6 @@ export function useShotForm() {
         milkMl, setMilkMl,
         milkTempC, setMilkTempC,
         waterMl, setWaterMl,
-        showTimer, setShowTimer,
-        showDose, setShowDose,
-        manualTimeInput, setManualTimeInput,
         manualTimerValue, setManualTimerValue,
         doseIn, setDoseIn,
         doseOut, setDoseOut,

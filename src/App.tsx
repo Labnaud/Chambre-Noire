@@ -6,7 +6,7 @@ import { getLogMessage } from './lib/milestones';
 import { getSuggestedSettings } from './lib/suggestions';
 import { getMaintenanceAlerts } from './lib/maintenance';
 import { RATINGS, RATING_COLORS, BALANCED_RATING_INDEX, GRIND_MIN, GRIND_MAX } from './constants';
-import { useToast, useConfirm, useTimer, useShots, useBeans, useFavorites, useTheme, useShotForm, useKeyboardShortcuts, useBeanAutocomplete, useMaintenance, useScrollLock, useIntake, useCaffeinePrefs, useCaffeineExclusions } from './hooks';
+import { useToast, useConfirm, useShots, useBeans, useFavorites, useTheme, useShotForm, useKeyboardShortcuts, useBeanAutocomplete, useMaintenance, useScrollLock, useIntake, useCaffeinePrefs, useCaffeineExclusions } from './hooks';
 import Icons from './components/Icons';
 import Header from './components/Header';
 import ShotForm from './components/ShotForm/ShotForm';
@@ -22,7 +22,7 @@ import { RATING_COLOR_CLASS } from './lib/ratings';
 import { saveStorageValue } from './lib/storage';
 import { getRecentShotsForBean } from './lib/shots';
 import { activeShots, inactiveBeanNames } from './lib/beans';
-import { profileFor, describeBrew } from './lib/brew';
+import { profileFor } from './lib/brew';
 import type { BrewMethod } from './types';
 
 const BeanLibraryModal = lazy(() => import('./components/modals/BeanLibraryModal'));
@@ -66,7 +66,6 @@ function App() {
 
   const { confirmDialog, showConfirm, closeConfirm } = useConfirm();
   const { toast, showToast, hideToast } = useToast(3000);
-  const { timerRunning, timerSeconds, startTimer, stopTimer, resetTimer } = useTimer();
   const { shots, addShot, updateShot, deleteShot, replaceAll: setShots } = useShots();
   const { beans, addBean, updateBean, deleteBean, toggleActive, replaceAll: setBeans } = useBeans();
   const { favorites, toggleFavorite, replaceAll: setFavorites } = useFavorites();
@@ -171,7 +170,6 @@ function App() {
   // A documented starting point for a bean with no history yet.
   const applyStartingPoint = (doseIn: number, doseOut: number, grind: number) => {
     form.setGrindSize(grind);
-    form.setShowDose(true);
     form.setDoseIn(String(doseIn));
     form.setDoseOut(String(doseOut));
     showToast('Starting point loaded', 'success');
@@ -191,16 +189,10 @@ function App() {
       form.setGrindSize(suggestedSettings.grindSize);
       form.setWaterTempC(suggestedSettings.waterTempC);
       if (suggestedSettings.doseOut !== undefined) {
-        form.setShowDose(true);
         form.setDoseOut(String(suggestedSettings.doseOut));
       }
     }
-    // The time belongs to the recipe, so it loads with the rest of it. It goes
-    // into the manual field because that is the only one that can show a value
-    // that was not just measured; switching to Stopwatch to time the brew live
-    // replaces it.
-    form.setShowTimer(true);
-    form.setManualTimeInput(true);
+    // The time belongs to the recipe, so it loads with the rest of it.
     form.setManualTimerValue(lastShotForBean.extractionTime?.toString() ?? '');
     form.setRatingIndex(BALANCED_RATING_INDEX);
     form.setRated(true);
@@ -318,11 +310,8 @@ function App() {
 
   // Shared by logging and editing, so an edit cannot silently keep the old time.
   const readExtractionTime = (): number | undefined => {
-    if (form.manualTimeInput) {
-      const parsed = parseFloat(form.manualTimerValue);
-      return parsed > 0 ? Math.round(parsed * 10) / 10 : undefined;
-    }
-    return timerSeconds > 0 ? Math.round(timerSeconds * 10) / 10 : undefined;
+    const parsed = parseFloat(form.manualTimerValue);
+    return parsed > 0 ? Math.round(parsed * 10) / 10 : undefined;
   };
 
   const openEditShot = (shot: ShotLog) => {
@@ -332,8 +321,6 @@ function App() {
     form.setRatingIndex(ratingIdx >= 0 ? ratingIdx : BALANCED_RATING_INDEX);
     form.setDoseIn(shot.doseIn?.toString() ?? '');
     form.setDoseOut(shot.doseOut?.toString() ?? '');
-    form.setShowTimer(true);
-    form.setManualTimeInput(true);
     form.setManualTimerValue(shot.extractionTime?.toString() ?? '');
     setEditingShot(shot);
     setShowHistoryModal(false);
@@ -465,7 +452,6 @@ function App() {
       submitShotEdits();
       form.reset();
       autocomplete.closeSuggestions();
-      resetTimer();
       return;
     }
 
@@ -512,7 +498,6 @@ function App() {
     const beanShots = shots.filter(s => s.beanName.toLowerCase() === newShot.beanName.toLowerCase()).length + 1;
     form.reset();
     autocomplete.closeSuggestions();
-    resetTimer();
     showToast(getLogMessage(shots.length + 1, beanShots, newShot.beanName), 'success');
   };
 
@@ -549,21 +534,18 @@ function App() {
 
       <div className="dashboard__grid">
         <div className="card">
-          <h2 className="card__title">
-            <Icons.Edit /> {editingShot ? 'Edit' : 'New'} Snapshot
-            <span className="card__title-brew">
-              {describeBrew({
-                method: form.method,
-                pourPattern: profileFor(form.method).hasPourPattern ? form.pourPattern : undefined,
-                iced: form.iced,
-                drink: form.showDrink ? form.drink : undefined,
-              })}
-            </span>
-          </h2>
+          {/* No standing title: the bean field is the first thing you touch, so it
+              starts at the top of the card. Editing still announces itself --
+              the submit button reads Update Shot and a Cancel Edit sits beside
+              it -- but a banner says so before you reach them. */}
+          {editingShot && (
+            <p className="editing-banner">
+              <Icons.Edit /> Editing a logged shot
+            </p>
+          )}
 
           <ShotForm
             form={form}
-            timer={{ timerRunning, timerSeconds, startTimer, stopTimer, resetTimer }}
             onSubmit={handleSubmit}
             onIncrementGrind={incrementGrind}
             onDecrementGrind={decrementGrind}
@@ -716,7 +698,6 @@ function App() {
             bean={beans.find(b => b.name.toLowerCase() === form.beanName.trim().toLowerCase())}
             doseIn={parseFloat(form.doseIn) || 15}
             onApply={(dose, grind) => {
-              form.setShowDose(true);
               form.setDoseIn(String(dose));
               form.setGrindSize(grind);
               showToast(`Loaded ${dose}g at grind ${grind}`, 'success');

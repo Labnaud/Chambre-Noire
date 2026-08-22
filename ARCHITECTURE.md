@@ -303,7 +303,7 @@ crisp.
 
 ## Testing
 
-288 tests across 15 files, all in `src/lib`, all in a `node` environment.
+305 tests across 16 files, all in `src/lib`, all in a `node` environment.
 
 Notable guards worth not deleting:
 

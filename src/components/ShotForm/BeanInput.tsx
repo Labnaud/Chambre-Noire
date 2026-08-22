@@ -51,7 +51,7 @@ export default function BeanInput({
 
     return (
         <>
-            <div className="form-group">
+            <div className="form-group form-group--inline">
                 <label className="form-label" htmlFor="shot-bean-name">Bean Name</label>
                 <div className="autocomplete">
                     <div className="autocomplete__input-wrap">

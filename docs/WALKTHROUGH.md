@@ -19,12 +19,20 @@ retired.
 
 One screen, two halves. On the left you log a brew; on the right is everything
 you have already logged. There are no pages to navigate between and no save
-dialog — the form is the app.
+dialog — the form is the app, and it opens straight onto the bean field rather
+than a heading.
 
-The brew method sits at the top of the form because it changes what the rest of
-the form means. Espresso asks for a basket and shows a yield in liquid grams;
-V60 asks for a pour pattern and treats yield as total water. Fields that do not
-apply to the selected method are not rendered.
+The brew method sits near the top because it changes what the rest of the form
+means. Espresso asks for a basket and shows a yield in liquid grams; V60 asks
+for a pour pattern and treats yield as total water. Fields that do not apply to
+the selected method are not rendered.
+
+Every parameter is a row: its label on the left, its control on the right. Grind
+and temperature are steppers rather than sliders — a grind moves a step at a
+time and a temperature is a figure you know, so the scale sits beside the name
+(`1 fine – 80 coarse`) instead of underneath a track. Nothing is hidden behind a
+disclosure: dose, yield and time are used on every brew, so they are simply
+there.
 
 Note the line under the history's last entry: **shots from inactive beans are
 hidden**. A retired bag stops cluttering the list and stops counting toward
@@ -37,7 +45,15 @@ caffeine, without deleting any of its history.
 ![Smart Barista](screenshots/smart-barista.png)
 
 This is the part that does actual work. Enter a bean and it reads your last shot
-for that bean and method, then proposes the next one.
+for that bean and method, then proposes the next one — and loads it into the
+form for you. The badges on its title line are the three things worth knowing at
+a glance: how the bean is keeping, how much is left in the bag, and where the
+last extraction landed. Tapping one opens the sentence behind it.
+
+Each setting is one row with both values on it, so the change reads across a
+line rather than between two cards. *Reload settings* puts them back after you
+have fiddled, and *Log again* records a repeat of a dialled-in recipe without
+opening the form at all.
 
 The engine changes **one thing at a time, in a fixed order**:
 
@@ -51,12 +67,18 @@ The engine changes **one thing at a time, in a fixed order**:
 advice — a cooling flush after a burnt shot, a longer purge after a sour one.
 Filter methods do treat temperature as a lever, because there it is one.
 
-The compass underneath plots the walk. Each dot is a shot, positioned by taste
-(sour → bitter) and strength (weak → overwhelming), with arrows in chronological
-order and the sweet-spot zone as the green circle. Here shot 1 was sour and weak,
-grinding finer moved it up, opening the ratio moved it right, and shots 3–5 sit
-in the target. The table below repeats it in numbers so nothing depends on
-reading a chart.
+### The compass
+
+Below the log button, **Recent Journey** plots the walk. Each dot is a shot,
+positioned by taste (sour → bitter) and strength (weak → overwhelming), with
+arrows in chronological order and the sweet-spot zone as the green circle. A
+typical run: the first shot sour and weak, grinding finer moves it up, opening
+the ratio moves it right, and the last few sit in the target. A table repeats it
+in numbers, so nothing depends on reading a chart.
+
+It sits after the button rather than inside Smart Barista deliberately: Smart
+Barista is advice about the shot you are about to pull, and belongs above the
+controls it refers to. The journey is a review of shots already logged.
 
 ---
 

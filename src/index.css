@@ -40,6 +40,11 @@
 
   /* Fonts */
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+  /* The card's inner gutter. The sticky log bar bleeds to the card's edges by
+     cancelling exactly this, so the two must move together or the bar sits
+     wider than every block above it. */
+  --card-padding: 2rem;
   /* One family across the interface. The roles are kept as separate names so
      they can diverge again, but all three resolve to the UI sans: mixing a
      serif into a sans app was the thing that read as inconsistent. */
@@ -369,7 +374,7 @@ body {
   background: var(--color-dark-roast);
   border: 1px solid color-mix(in srgb, var(--color-mocha) 55%, transparent);
   border-radius: var(--radius-card);
-  padding: 2rem;
+  padding: var(--card-padding);
   box-shadow: none;
   transition: border-color 0.3s ease;
 }
@@ -1437,11 +1442,11 @@ button.grind-control__value:hover {
   gap: 0.5rem;
 }
 
+/* Beside the label now, not centred on a line of its own. */
 .rating-slider__label {
   font-size: var(--text-lg);
   font-weight: 600;
   font-family: var(--font-display);
-  text-align: center;
   transition: color 0.2s ease;
 }
 
@@ -1491,15 +1496,6 @@ button.grind-control__value:hover {
   border: 3px solid var(--rating-color, var(--color-caramel));
   cursor: pointer;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
-}
-
-.rating-slider__scale {
-  display: flex;
-  justify-content: space-between;
-  font-size: var(--text-xs);
-  color: var(--color-subtle);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 /* Froth Lab - Collapsible Milk Section */
@@ -1652,8 +1648,28 @@ button.grind-control__value:hover {
 
 .suggestion-actions {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.5rem 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.suggestion-actions .btn-apply-suggestion {
+  /* The base rule sets width:100%, which flex-basis alone does not undo, so the
+     button claimed the whole line and pushed its reason below. */
+  width: auto;
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+/* Takes the rest of the line. The basis is deliberately small: at 12rem the
+   pair did not fit a 327px phone column and the text dropped below the button,
+   which is the layout this replaced. */
+.suggestion-actions .suggested-settings__reason {
+  flex: 1 1 7rem;
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.4;
 }
 
 .btn-log-again {
@@ -1789,7 +1805,7 @@ button.grind-control__value:hover {
   }
 
   .card {
-    padding: 1.25rem;
+    --card-padding: 1.25rem;
   }
 
   /* Stack grind control on very small screens */
@@ -1893,82 +1909,6 @@ button.grind-control__value:hover {
   overflow: hidden;
 }
 
-.shot-timer {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  padding: 1rem;
-  margin-top: 1rem;
-  background: var(--color-dark-roast);
-  border: 1px solid var(--color-mocha);
-  border-radius: var(--radius-md);
-}
-
-.shot-timer__display {
-  min-width: 80px;
-  text-align: center;
-}
-
-.shot-timer__time {
-  font-family: var(--font-mono, 'SF Mono', 'Consolas', monospace);
-  font-size: var(--text-3xl);
-  font-weight: 600;
-  color: var(--color-cream);
-  letter-spacing: 0.02em;
-}
-
-.shot-timer__controls {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.shot-timer__btn {
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--color-mocha);
-  border-radius: var(--radius-sm);
-  background: var(--color-espresso);
-  color: var(--color-cream);
-  font-size: var(--text-lg);
-  cursor: pointer;
-  transition: var(--transition-base);
-}
-
-.shot-timer__btn:hover:not(:disabled) {
-  background: var(--color-mocha);
-  border-color: var(--color-caramel);
-}
-
-.shot-timer__btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.shot-timer__btn--start {
-  background: color-mix(in srgb, var(--color-balanced) 20%, transparent);
-  border-color: color-mix(in srgb, var(--color-balanced) 40%, transparent);
-  color: var(--color-balanced);
-}
-
-.shot-timer__btn--start:hover {
-  background: color-mix(in srgb, var(--color-balanced) 35%, transparent);
-  border-color: var(--color-balanced);
-}
-
-.shot-timer__btn--stop {
-  background: color-mix(in srgb, var(--color-caramel) 20%, transparent);
-  border-color: var(--color-caramel);
-  color: var(--color-caramel);
-}
-
-.shot-timer__btn--stop:hover {
-  background: color-mix(in srgb, var(--color-caramel) 35%, transparent);
-}
-
 /* ============================================
    ADVANCED TOOLS SECTION
    ============================================ */
@@ -2035,98 +1975,8 @@ button.grind-control__value:hover {
 }
 
 /* Dose & Yield Section */
-.dose-yield {
-  padding: 1rem;
-  background: var(--color-dark-roast);
-  border: 1px solid var(--color-mocha);
-  border-radius: var(--radius-sm);
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
-  margin-top: -0.5rem;
-}
-
-.dose-yield__inputs {
-  display: flex;
-  align-items: flex-end;
-  gap: 0.75rem;
-}
-
-.dose-yield__field {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.dose-yield__field label {
-  font-size: var(--text-xs);
-  color: var(--color-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-}
-
-.dose-yield__field input {
-  padding: 0.625rem 0.75rem;
-  background: var(--color-espresso);
-  border: 1px solid var(--color-mocha);
-  border-radius: var(--radius-sm);
-  color: var(--color-cream);
-  font-size: var(--text-base);
-  font-weight: 500;
-  text-align: center;
-  width: 100%;
-}
-
-.dose-yield__field input:focus {
-  border-color: var(--color-caramel);
-  outline: none;
-}
-
 /* Number input spinner buttons - Webkit (Chrome, Safari, Edge) */
-.dose-yield__field input::-webkit-outer-spin-button,
-.dose-yield__field input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-  opacity: 1;
-  background: var(--color-mocha);
-  border-left: 1px solid var(--color-mocha);
-  cursor: pointer;
-}
-
 /* Style for Firefox number inputs */
-.dose-yield__field input[type="number"] {
-  -moz-appearance: textfield;
-  appearance: textfield;
-}
-
-.dose-yield__arrow {
-  font-size: var(--text-2xl);
-  color: var(--color-caramel);
-  padding-bottom: 0.5rem;
-}
-
-.dose-yield__ratio {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--color-mocha);
-}
-
-.dose-yield__ratio-label {
-  font-size: var(--text-sm);
-  color: var(--color-muted);
-}
-
-.dose-yield__ratio-value {
-  font-size: var(--text-xl);
-  font-weight: 600;
-  color: var(--color-caramel);
-  font-family: var(--font-sans);
-}
-
 /* ristretto / normale / lungo tag next to the ratio readout */
 .ratio-label {
   margin-left: 0.4rem;
@@ -2134,13 +1984,6 @@ button.grind-control__value:hover {
   font-size: var(--text-xs);
   font-weight: 500;
   letter-spacing: 0.02em;
-}
-
-/* Shot timer when nested in advanced tools */
-.advanced-tools .shot-timer {
-  margin-top: -0.5rem;
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
 }
 
 /* ============================================
@@ -4374,7 +4217,7 @@ button.grind-control__value:hover {
   }
 
   .card {
-    padding: 1.25rem;
+    --card-padding: 1.25rem;
   }
 
   .form-actions {
@@ -4826,105 +4669,6 @@ button.grind-control__value:hover {
 }
 
 /* ============================================
-   SHOT TIMER MODE TOGGLE & MANUAL INPUT
-   ============================================ */
-
-.shot-timer__mode-toggle {
-  display: flex;
-  gap: 0.25rem;
-  background: var(--color-espresso);
-  border-radius: var(--radius-sm);
-  padding: 0.25rem;
-  margin-bottom: 0.75rem;
-}
-
-.shot-timer__mode-btn {
-  flex: 1;
-  padding: 0.375rem 0.75rem;
-  font-size: var(--text-xs);
-  font-weight: 500;
-  font-family: var(--font-sans);
-  background: transparent;
-  border: none;
-  border-radius: var(--radius-sm);
-  color: var(--color-muted);
-  cursor: pointer;
-  transition: var(--transition-base);
-}
-
-.shot-timer__mode-btn:hover {
-  color: var(--color-cream);
-}
-
-.shot-timer__mode-btn--active {
-  background: var(--color-caramel);
-  color: var(--color-black-coffee);
-  font-weight: 600;
-}
-
-.shot-timer__manual {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  justify-content: center;
-}
-
-.shot-timer__input {
-  width: 80px;
-  padding: 0.5rem 0.75rem;
-  font-size: var(--text-xl);
-  font-weight: 600;
-  font-family: var(--font-sans);
-  text-align: center;
-  background: var(--color-dark-roast);
-  border: 1px solid var(--color-mocha);
-  border-radius: var(--radius-sm);
-  color: var(--color-caramel);
-  transition: var(--transition-base);
-  -moz-appearance: textfield;
-  /* Firefox */
-}
-
-/* Hide native number input spinners */
-.shot-timer__input::-webkit-outer-spin-button,
-.shot-timer__input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-.shot-timer__input:focus {
-  outline: none;
-  border-color: var(--color-caramel);
-  box-shadow: var(--shadow-focus);
-}
-
-.shot-timer__input::placeholder {
-  color: var(--color-subtle);
-}
-
-.shot-timer__unit {
-  font-size: var(--text-sm);
-  color: var(--color-muted);
-}
-.shot-timer__manual--split {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-}
-
-.shot-timer__input--part {
-  width: 4.5rem;
-  text-align: center;
-}
-
-.shot-timer__as-minutes {
-  margin-left: 0.4rem;
-  color: var(--color-caramel);
-  font-variant-numeric: tabular-nums;
-}
-
-/* ============================================
    ACCESSIBILITY
    ============================================ */
 
@@ -4960,8 +4704,6 @@ textarea:focus-visible {
 .modal__close,
 .modal__header-btn,
 .grind-control__btn,
-.shot-timer__btn,
-.shot-timer__mode-btn,
 .star-btn,
 .history-item__edit-btn,
 .history-item__delete-btn,
@@ -4983,7 +4725,6 @@ textarea:focus-visible {
 .modal__close,
 .modal__header-btn,
 .grind-control__btn,
-.shot-timer__btn,
 .star-btn,
 .history-item__edit-btn,
 .history-item__delete-btn,
@@ -5010,7 +4751,7 @@ textarea:focus-visible {
 .taste-block {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.4rem;
   padding: 0.85rem;
   margin-bottom: 1rem;
   border: 1px solid color-mix(in srgb, var(--color-mocha) 45%, transparent);
@@ -5037,7 +4778,28 @@ textarea:focus-visible {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  gap: 0.5rem;
 }
+
+/* Stars and the number belong beside the word Score, with only the slider
+   below; they were a second row of their own. */
+/* Flush after the label rather than pushed to the right, so the stars start
+   where the slider under them starts. */
+.rating-header .score-input__head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin-right: auto;
+}
+
+.rating-header .rating-later-toggle {
+  flex: 0 0 auto;
+}
+
+.score-input__value {
+  white-space: nowrap;
+}
+
 
 .rating-later-toggle {
   background: transparent;
@@ -5138,8 +4900,8 @@ textarea:focus-visible {
     z-index: 20;
     flex-wrap: nowrap;
     align-items: stretch;
-    margin: 1rem -1.25rem 0;
-    padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom));
+    margin: 1rem calc(-1 * var(--card-padding)) 0;
+    padding: 0.75rem var(--card-padding) calc(0.75rem + env(safe-area-inset-bottom));
     background: var(--color-espresso);
     border-top: 1px solid var(--color-mocha);
     box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.3);
@@ -5651,12 +5413,6 @@ textarea:focus-visible {
   color: var(--color-cream);
 }
 
-.score-input__max {
-  font-size: var(--text-sm);
-  font-weight: 400;
-  color: var(--color-muted);
-}
-
 .setting-tag--score {
   display: inline-flex;
   align-items: center;
@@ -5948,72 +5704,81 @@ textarea:focus-visible {
 
 .dial-compare {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: stretch;
-  gap: 0.5rem;
+  grid-template-columns: auto 1fr 1fr;
+  align-items: baseline;
+  gap: 0.3rem 0.6rem;
   margin: 0.75rem 0;
-}
-
-.dial-compare__col {
   padding: 0.65rem 0.75rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-mocha);
   background: var(--color-espresso);
-  min-width: 0;
 }
 
-.dial-compare__col--proposed {
-  border-color: color-mix(in srgb, var(--color-caramel) 55%, transparent);
-  background: color-mix(in srgb, var(--color-caramel) 10%, var(--color-espresso));
-}
-
-.dial-compare__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem;
-  margin-bottom: 0.5rem;
+.dial-compare__head,
+.dial-compare__row {
+  display: contents;
 }
 
 .dial-compare__title {
+  display: flex;
+  /* Stacked, not inline: side by side the rating pushed "Last tried" onto a
+     second line and then sat under the next column's heading. */
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
   font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--color-muted);
+  white-space: nowrap;
+  padding-bottom: 0.3rem;
+}
+
+.dial-compare__title--proposed {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 0.3rem;
+}
+
+.dial-compare__title--proposed {
+  color: var(--color-caramel);
+}
+
+.dial-compare__title .icon {
+  width: 0.9em;
+  height: 0.9em;
 }
 
 .dial-compare__rating {
   font-size: var(--text-xs);
   font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
   white-space: nowrap;
 }
 
-.dial-compare__rows {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-
-.dial-compare__rows > div {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.dial-compare__rows dt {
+.dial-compare__key {
   font-size: var(--text-xs);
   color: var(--color-muted);
+  white-space: nowrap;
 }
 
-.dial-compare__rows dd {
-  margin: 0;
+.dial-compare__was,
+.dial-compare__now {
   font-size: var(--text-sm);
   font-weight: 600;
-  color: var(--color-cream);
   font-variant-numeric: lining-nums tabular-nums;
   white-space: nowrap;
+}
+
+/* What was tried recedes; what to do next is the actionable half. */
+.dial-compare__was {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.dial-compare__now {
+  color: var(--color-cream);
 }
 
 .dial-compare__diff {
@@ -6028,12 +5793,6 @@ textarea:focus-visible {
   font-size: var(--text-xs) !important;
 }
 
-.dial-compare__arrow {
-  align-self: center;
-  color: var(--color-caramel);
-  font-size: var(--text-lg);
-}
-
 .dial-compare__balanced {
   margin: 0;
   font-size: var(--text-sm);
@@ -6042,36 +5801,6 @@ textarea:focus-visible {
 }
 
 @media (max-width: 560px) {
-  .dial-compare {
-    grid-template-columns: 1fr;
-  }
-  .dial-compare__arrow {
-    justify-self: center;
-    transform: rotate(90deg);
-  }
-}
-
-/* The panel is a column, not a row: the mode toggle sits above the value.
-   It was laid out as a flex row, which squeezed the toggle beside the input
-   and clipped "Stopwatch" -- the toggle's own margin-bottom shows stacking
-   was always the intent. */
-.shot-timer {
-  flex-direction: column;
-  align-items: stretch;
-}
-
-.shot-timer__mode-toggle {
-  width: 100%;
-}
-
-/* Never shrink a label below its text; wrap the row instead. */
-.shot-timer__mode-btn {
-  min-width: fit-content;
-  white-space: nowrap;
-}
-
-.shot-timer__input {
-  width: 6.5rem;
 }
 
 /* Strength reads like the taste rating: a target in the middle, a problem at
@@ -6099,13 +5828,6 @@ textarea:focus-visible {
   margin: 0.4rem 0 0;
   color: var(--color-muted);
   font-size: var(--text-xs);
-  line-height: 1.45;
-}
-
-.strength-hint {
-  margin: 0.4rem 0 0;
-  font-size: var(--text-xs);
-  color: var(--color-muted);
   line-height: 1.45;
 }
 
@@ -6203,6 +5925,7 @@ textarea:focus-visible {
   font-size: var(--text-sm);
   color: var(--color-cream);
   line-height: 1.45;
+  margin: 0 0 0.5rem;
 }
 
 .roaster-notes__label,
@@ -6705,21 +6428,429 @@ textarea:focus-visible {
 
 .stats-inline strong { color: var(--color-cream); font-weight: 600; }
 
-/* The live brew beside the card title: what this snapshot will record. */
-.card__title-brew {
-  margin-left: auto;
-  font-family: var(--font-sans);
-  font-size: var(--text-xs);
+@media (max-width: 420px) {
+}
+
+/* Grind and temperature, side by side. The sliders they replace cost two rows
+   each and were never how the value got set; the range survives as a caption
+   because knowing the scale is what the slider was actually good for. */
+/* Grind|Temp and Dose|Time share one grid, so the second column starts on the
+   same axis in both rows and the four boxes line up. */
+.dial-row,
+.brew-numbers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.5rem 0.9rem;
+  margin-bottom: 0.9rem;
+}
+
+.dial {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.dial__label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-size: var(--text-sm);
   font-weight: 500;
+  color: var(--color-muted);
+}
+
+.dial__stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.dial__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 1px solid var(--color-mocha);
+  border-radius: var(--radius-sm);
+  background: var(--color-espresso);
+  color: var(--color-cream);
+  cursor: pointer;
+}
+
+.dial__btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.dial__btn .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.dial__value {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.35rem 0.25rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-cream);
+  font: inherit;
+  font-variant-numeric: lining-nums tabular-nums;
+  text-align: center;
+  cursor: pointer;
+  /* Every number you set shares this size and weight -- grind, temperature,
+     dose, yield and time. Changing one means changing all of them. */
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.dial__value--input {
+  border-color: var(--color-caramel);
+  background: var(--color-espresso);
+  cursor: text;
+}
+
+/* The scale, beside the name it belongs to rather than stranded under the
+   stepper where it read as a caption for the buttons. */
+.dial__range {
+  font-size: var(--text-xs);
+  font-weight: 400;
+  color: var(--color-subtle);
+}
+
+/* Ristretto / Normale / Lungo: a property of the brew, so it sits with the
+   heading, while the figure that produces it sits with the figures. */
+/* A note you read rather than write: one line, its label inline, the text
+   truncated. Tapping opens the whole thing. Two of these were costing 114px of
+   permanent height to show two sentences. */
+/* Replaces the card heading when a logged shot is open, so the form still says
+   what it is before you reach the Update / Cancel buttons at the bottom. */
+.editing-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.75rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-caramel);
+}
+
+.editing-banner .icon {
+  width: 15px;
+  height: 15px;
+}
+
+/* The heading and the roaster's line share a row; the note takes whatever is
+   left and clamps. */
+.notes-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.notes-head > .form-label {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.notes-head > .note-line {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+}
+
+.note-line {
+  margin: 0 0 0.4rem;
+}
+
+.note-line > summary,
+.note-line__row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0.15rem 0;
+  list-style: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.note-line > summary::-webkit-details-marker {
+  display: none;
+}
+
+.note-line__label {
+  flex: 0 0 auto;
+  font-size: var(--text-xs);
   text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--color-latte);
+  letter-spacing: 0.06em;
+  color: var(--color-muted);
+}
+
+.note-line__text {
+  /* Clamped to one line rather than white-space: nowrap. Nowrap makes the
+     element's min-content width the whole sentence, and that intrinsic width
+     propagated all the way up and stretched the card to 527px on a 390px
+     screen. Clamping wraps normally -- min-content is one word -- and hides
+     everything past the first line. */
+  flex: 1 1 0;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  color: var(--color-cream);
+}
+
+.note-line[open] .note-line__text {
+  display: none;
+}
+
+.note-line__full {
+  margin: 0.1rem 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--color-cream);
+}
+
+.dose-yield__style {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-caramel);
+}
+
+/* The arrow alone sets this column's height. The ratio hangs beneath it out of
+   flow: in flow it made the stack taller than an input, and centring the row
+   against it dropped the dose fields 5px below the time field beside them. */
+.dose-yield__joiner {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.dose-yield__ratio {
+  position: absolute;
+  top: calc(100% + 0.15rem);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: var(--text-xs);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--color-muted);
   white-space: nowrap;
 }
 
-@media (max-width: 420px) {
-  .card__title-brew {
-    text-transform: none;
-    letter-spacing: 0.02em;
+/* Dose, yield and time read off the scale together, so they share a row. */
+
+
+/* Both are labelled columns, the same shape as the grind and temperature dials
+   directly above, so the four numbers read as one block. */
+.brew-numbers .dose-yield,
+.brew-numbers .shot-time {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0;
+}
+
+.brew-numbers .dose-yield {
+  /* Room for the out-of-flow ratio beneath the arrow. */
+  padding-bottom: 1.1rem;
+}
+
+.shot-time__fields {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.shot-time__input {
+  width: 3.25rem;
+  padding: 0.4rem 0.4rem;
+  text-align: center;
+  font: inherit;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--color-cream);
+  background: var(--color-espresso);
+  border: 1px solid var(--color-mocha);
+  border-radius: var(--radius-sm);
+  /* Every number you set shares this size and weight -- grind, temperature,
+     dose, yield and time. Changing one means changing all of them. */
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.shot-time__unit {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+/* Dose/yield and shot time are always-used parameters, so they sit as ordinary
+   rows rather than behind a disclosure. Both keep their controls on the label's
+   line, like the other short rows. */
+.dose-yield__inputs {
+  display: flex;
+  align-items: center;
+  /* Flush with the label above it. The right-hugging alignment here is left
+     over from when this was an inline row whose controls sat opposite their
+     label; as a column it just indented the fields for no reason. */
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.dose-yield__field {
+  position: relative;
+  display: inline-flex;
+}
+
+/* Inside the box, like the degree sign on temperature, so the row reads as
+   two values rather than a value and a stray letter. */
+.dose-yield__suffix {
+  position: absolute;
+  right: 0.4rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: var(--text-xs);
+  color: var(--color-subtle);
+  pointer-events: none;
+}
+
+.dose-yield__inputs input {
+  width: 4.1rem;
+  /* Shorthand first: it would otherwise wipe the right padding that keeps the
+     number clear of the unit sitting inside the box. */
+  padding: 0.4rem 0.5rem;
+  padding-right: 1.15rem;
+  text-align: center;
+  font: inherit;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--color-cream);
+  background: var(--color-espresso);
+  border: 1px solid var(--color-mocha);
+  border-radius: var(--radius-sm);
+  /* Every number you set shares this size and weight -- grind, temperature,
+     dose, yield and time. Changing one means changing all of them. */
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.dose-yield__arrow {
+  color: var(--color-muted);
+}
+
+.dose-yield__unit {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
+   Compact phone layout
+   The form is five screens tall on a 390px phone, and most of that is spacing
+   rather than content. These rules sit at the end of the file so they win on
+   order rather than by inventing specificity.
+   --------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  /* The wordmark and the menu button belong on one line. The rule above set
+     flex-wrap and margin-left:auto without ever setting display:flex, so the
+     block-level h1 took a whole row to itself and pushed the button beneath. */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
   }
+
+  .header__title {
+    margin: 0;
+  }
+
+  /* Choice rows -- method, basket, pour pattern, drink -- were costing about
+     76px each: a label line, a 44px tap target, and a form gap. The tap target
+     stays comfortable at 38px; the rest was air. */
+  .pill-btn {
+    min-height: 38px;
+    padding: 0.45rem 0.85rem;
+  }
+
+  .pill-btn--sm {
+    min-height: 34px;
+    padding: 0.35rem 0.65rem;
+  }
+
+  .pill-group {
+    gap: 0.35rem;
+  }
+
+  .form-group {
+    margin-bottom: 0.9rem;
+  }
+
+  /* Label beside its buttons rather than above them, for the short choices
+     where both fit on one line. Method is deliberately not one of these: its
+     three options plus a label wrap, which costs more than the line it saves. */
+  .form-group--inline {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .form-group--inline > .form-label {
+    margin: 0;
+    flex: 0 0 auto;
+  }
+
+  .form-group--inline > .pill-group {
+    margin-left: auto;
+    gap: 0.25rem;
+  }
+
+  /* A field rather than a set of buttons: it takes the rest of the line instead
+     of hugging its content. The suggestions popover is positioned against the
+     autocomplete wrapper, so it follows the field automatically. */
+  .form-group--inline > .autocomplete {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  /* Method is the widest of these rows -- three options including "French
+     Press" -- and overshoots the line by about ten pixels at 390px. Trimming
+     the horizontal padding on inline pills buys roughly twenty-four, which is
+     enough for it without making any of them awkward to hit. */
+  .form-group--inline .pill-btn {
+    padding-left: 0.6rem;
+    padding-right: 0.6rem;
+  }
+
+  .form-label {
+    margin-bottom: 0.35rem;
+  }
+
+  .card {
+    --card-padding: 0.9rem;
+  }
+}
+
+/* Three options plus a label need about 24px more than a 390px phone has, so
+   this row's buttons run a size smaller. Placed last so it wins on order against the equal-specificity rule in the
+   compact phone block above; sized here rather than globally: the
+   method and basket rows fit at the normal size and should stay there. */
+.strength-row .pill-btn {
+  padding: 0.35rem 0.55rem;
+  font-size: var(--text-xs);
+}
+
+.strength-row .pill-group {
+  gap: 0.25rem;
 }

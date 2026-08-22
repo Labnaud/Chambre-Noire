@@ -31,14 +31,9 @@ export default function MethodNotes({ bean, beanName, method, dialedIn, onUpdate
         ) : null;
     }
 
-    if (!dialedIn) {
-        return (
-            <p className="method-notes__hint">
-                <Icons.Lightbulb /> Dial this in first. A flavour note on a shot that is
-                still sour or bitter describes the extraction, not the bean.
-            </p>
-        );
-    }
+    // Before the pairing is dialled in there is nothing useful to write here, so
+    // the field simply does not appear.
+    if (!dialedIn) return null;
 
     const commit = () => {
         const next = draft.trim();
@@ -52,9 +47,9 @@ export default function MethodNotes({ bean, beanName, method, dialedIn, onUpdate
     return (
         <div className="method-notes">
             {stored && !open ? (
-                <button type="button" className="method-notes__display" onClick={() => setOpen(true)}>
-                    <span className="method-notes__label">As {method}</span>
-                    <span className="method-notes__text">{stored}</span>
+                <button type="button" className="method-notes__display note-line__row" onClick={() => setOpen(true)}>
+                    <span className="note-line__label">As {method}</span>
+                    <span className="note-line__text">{stored}</span>
                     <Icons.Edit />
                 </button>
             ) : (

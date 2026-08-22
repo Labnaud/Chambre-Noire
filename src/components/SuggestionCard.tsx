@@ -19,16 +19,6 @@ interface RowSpec {
     value: React.ReactNode;
 }
 
-function CompareRows({ rows }: { rows: RowSpec[] }) {
-    return (
-        <dl className="dial-compare__rows">
-            {rows.map(({ label, value }) => (
-                <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
-            ))}
-        </dl>
-    );
-}
-
 function diffTag(delta: number) {
     if (delta === 0) return null;
     return (
@@ -130,50 +120,44 @@ export default function SuggestionCard({
                 </p>
             )}
 
+            {/* One row per setting, both values on it. Two stacked cards cost a
+                phone about 200px and made you compare figures that were a
+                screen apart; side by side the change is read across a line. */}
             <div className="dial-compare">
-                <div className="dial-compare__col">
-                    <div className="dial-compare__head">
-                        <span className="dial-compare__title">Last tried</span>
+                <div className="dial-compare__head">
+                    <span className="dial-compare__title" />
+                    <span className="dial-compare__title">
+                        Last tried
                         <span
                             className="dial-compare__rating"
                             style={{ color: ratingColors[lastShot.rating] }}
                         >
                             {lastShot.rating}
                         </span>
-                    </div>
-                    <CompareRows rows={lastRows} />
+                    </span>
+                    <span className="dial-compare__title dial-compare__title--proposed">
+                        Try next <Icons.Target />
+                    </span>
                 </div>
 
-                <div className="dial-compare__arrow" aria-hidden="true">&rarr;</div>
-
-                <div className="dial-compare__col dial-compare__col--proposed">
-                    <div className="dial-compare__head">
-                        <span className="dial-compare__title">Try next</span>
-                        <Icons.Target />
-                    </div>
-                    <CompareRows rows={suggestion ? nextRows : repeatRows} />
-                </div>
+                {(suggestion ? nextRows : repeatRows).map((next, idx) => {
+                    const before = lastRows[idx];
+                    return (
+                        <div className="dial-compare__row" key={next.label}>
+                            <span className="dial-compare__key">{next.label}</span>
+                            <span className="dial-compare__was">{before?.value ?? '\u2014'}</span>
+                            <span className="dial-compare__now">{next.value}</span>
+                        </div>
+                    );
+                })}
             </div>
-
-            {suggestion?.reason && (
-                <p className="suggested-settings__reason">{suggestion.reason}</p>
-            )}
-
-            {suggestion?.advice && (
-                <p className="suggested-settings__advice">
-                    <Icons.Lightbulb /> {suggestion.advice}
-                </p>
-            )}
-            {!suggestion && (
-                <p className="suggested-settings__reason">
-                    That one landed balanced at the strength you wanted. Repeat these settings.
-                </p>
-            )}
 
             {/* The form is filled automatically when a bean and method are
                 chosen; this is the way back after fiddling with the dials. It
                 shows at a sweet spot too, where there is no suggestion but the
-                settings to repeat are exactly the ones above. */}
+                settings to repeat are exactly the ones above. The reason sits
+                beside it rather than above: they are one thought, and on a
+                phone the two stacked cost a line each. */}
             <div className="suggestion-actions">
                 <button
                     className="btn-apply-suggestion"
@@ -181,10 +165,20 @@ export default function SuggestionCard({
                     title="Load these settings into the form"
                     type="button"
                 >
-                    <Icons.Zap /> {suggestion ? 'Apply to form' : 'Reload these settings'}
+                    <Icons.Zap /> {suggestion ? 'Apply to form' : 'Reload settings'}
                 </button>
 
+                <p className="suggested-settings__reason">
+                    {suggestion?.reason
+                        ?? 'That one landed balanced at the strength you wanted.'}
+                </p>
             </div>
+
+            {suggestion?.advice && (
+                <p className="suggested-settings__advice">
+                    <Icons.Lightbulb /> {suggestion.advice}
+                </p>
+            )}
 
         </>
     );

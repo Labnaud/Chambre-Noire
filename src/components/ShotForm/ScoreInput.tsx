@@ -27,6 +27,12 @@ export default function ScoreInput({ score, setScore, scored, setScored }: Score
         <div className="form-group">
             <div className="rating-header">
                 <label className="form-label" htmlFor="shot-score">Score</label>
+                {scored && (
+                    <span className="score-input__head">
+                        <span className="score-stars" aria-hidden="true">{stars}</span>
+                        <span className="score-input__value">{score.toFixed(1)}</span>
+                    </span>
+                )}
                 <button
                     type="button"
                     className="rating-later-toggle"
@@ -38,10 +44,6 @@ export default function ScoreInput({ score, setScore, scored, setScored }: Score
             </div>
             {scored ? (
                 <div className="score-input">
-                    <div className="score-input__head">
-                        <span className="score-stars" aria-hidden="true">{stars}</span>
-                        <span className="score-input__value">{score.toFixed(1)}<span className="score-input__max"> / {SCORE_MAX}</span></span>
-                    </div>
                     <input
                         id="shot-score"
                         type="range"
@@ -55,9 +57,7 @@ export default function ScoreInput({ score, setScore, scored, setScored }: Score
                     />
                 </div>
             ) : (
-                <p className="rating-later-hint">
-                    Logging without a score. Open the shot from your history to score it once you&apos;ve tasted it.
-                </p>
+                null
             )}
         </div>
     );

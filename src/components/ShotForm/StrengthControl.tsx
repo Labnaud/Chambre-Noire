@@ -8,7 +8,8 @@ interface StrengthControlProps {
 
 export default function StrengthControl({ strength, setStrength }: StrengthControlProps) {
     return (
-        <div className="form-group">
+        <div className="form-group form-group--inline strength-row">
+            {/* No standing advice here: the target is the green pill. */}
             <span className="form-label" id="shot-strength-label">Strength</span>
             <div className="pill-group pill-group--wrap" role="group" aria-labelledby="shot-strength-label">
                 {STRENGTHS.map((s) => (
@@ -23,9 +24,6 @@ export default function StrengthControl({ strength, setStrength }: StrengthContr
                     </button>
                 ))}
             </div>
-            <p className="strength-hint">
-                Strong is the target. Weak or overwhelming both mean the shot needs adjusting.
-            </p>
         </div>
     );
 }
