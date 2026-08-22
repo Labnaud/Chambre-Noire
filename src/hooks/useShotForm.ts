@@ -58,11 +58,13 @@ export function useShotForm() {
     };
 
     /**
-     * `carryTaste: false` loads the recipe without the verdict. Loading a shot
-     * to brew from should not inherit the note and score of the cup that
-     * produced it -- those describe a drink nobody has made yet.
+     * `carryNote: false` loads a recipe without its written note. The score
+     * comes either way: it is part of what makes a recipe worth repeating, and
+     * loading settings that scored 4.5 while showing a default 3.5 misreports
+     * the recipe you are about to brew. The note is the exception -- it
+     * describes one particular cup in your own words.
      */
-    const applyFromShot = (shot: ShotLog, { carryTaste = true }: { carryTaste?: boolean } = {}) => {
+    const applyFromShot = (shot: ShotLog, { carryNote = true }: { carryNote?: boolean } = {}) => {
         setBeanName(shot.beanName);
         setMethod(shot.method);
         if (shot.pourPattern) setPourPattern(shot.pourPattern);
@@ -86,12 +88,8 @@ export function useShotForm() {
         setMilkMl(shot.milkMl?.toString() ?? '');
         setMilkTempC(shot.milkTempC?.toString() ?? '');
         setWaterMl(shot.waterMl?.toString() ?? '');
-        if (carryTaste) {
-            setNotes(shot.notes ?? '');
-            setScore(shot.score ?? 3.5);
-        } else {
-            setNotes('');
-        }
+        setScore(shot.score ?? 3.5);
+        setNotes(carryNote ? (shot.notes ?? '') : '');
     };
 
 ;

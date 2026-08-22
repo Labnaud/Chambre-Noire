@@ -6,6 +6,16 @@ provenance; none of that numbering carries over, so the same number appears
 twice in this file with different dates. Chambre Noire's releases are the ones
 above that heading.
 
+## [Unreleased]
+
+### Fixed
+- **Loading a recipe brings its score.** *Reload settings*, the auto-fill on
+  choosing a bean, and *Log again* all left the score behind: the form showed a
+  default 3.5 for settings that had scored 4.5, and a one-tap repeat was logged
+  unscored, dropping it out of the rankings the recipe had earned its place in.
+  The written note is still the one thing that does not carry — it describes one
+  particular cup in your own words.
+
 ## [1.4.0] - 2026-08-22
 
 ### Added

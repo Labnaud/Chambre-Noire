@@ -185,7 +185,7 @@ function App() {
    */
   const applySuggestedSettings = () => {
     if (!lastShotForBean) return;
-    form.applyFromShot(lastShotForBean, { carryTaste: false });
+    form.applyFromShot(lastShotForBean, { carryNote: false });
     if (suggestedSettings) {
       form.setGrindSize(suggestedSettings.grindSize);
       form.setWaterTempC(suggestedSettings.waterTempC);
@@ -255,7 +255,7 @@ function App() {
   };
 
   const applyBestDialIn = (shot: ShotLog) => {
-    form.applyFromShot(shot, { carryTaste: false });
+    form.applyFromShot(shot, { carryNote: false });
     form.setRatingIndex(BALANCED_RATING_INDEX);
     form.setRated(true);
     setShowBeanLibrary(false);
@@ -299,6 +299,7 @@ function App() {
       extractionTime: recipe.extractionTime,
       rating: recipe.rating,
       strength: recipe.strength,
+      score: recipe.score,
       drink: recipe.drink,
       milkType: recipe.milkType,
       milkMl: recipe.milkMl,
