@@ -6,7 +6,7 @@ provenance; none of that numbering carries over, so the same number appears
 twice in this file with different dates. Chambre Noire's releases are the ones
 above that heading.
 
-## [Unreleased]
+## [1.5.0] - 2026-08-23
 
 ### Added
 - **Decaf.** A bean can be marked decaffeinated, and brews from it count at
