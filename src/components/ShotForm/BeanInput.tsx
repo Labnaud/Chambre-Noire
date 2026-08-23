@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import type { ShotLog, BeanProfile } from '../../types';
 import type { useBeanAutocomplete } from '../../hooks/useBeanAutocomplete';
 import Icons from '../Icons';
+import DecafBadge from '../DecafBadge';
 
 interface BeanInputProps {
     beanName: string;
@@ -100,7 +101,10 @@ export default function BeanInput({
                                         onClick={() => select(name, setBeanName)}
                                     >
                                         {libraryBean && <Icons.Bean />}
-                                        <span className="autocomplete__option-name">{name}</span>
+                                        <span className="autocomplete__option-name">
+                                            {name}
+                                            {libraryBean?.isDecaf && <> <DecafBadge /></>}
+                                        </span>
                                         {libraryBean?.roaster && (
                                             <span className="autocomplete__option-roaster">{libraryBean.roaster}</span>
                                         )}

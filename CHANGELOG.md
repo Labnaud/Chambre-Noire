@@ -17,6 +17,9 @@ above that heading.
   lives on the bean, not the shot, so marking a bag fixes its history too.
   Decaf is not caffeine-free: the standard removes about 97%, and the remainder
   is counted rather than rounded away.
+- **A Decaf badge** on the bean in the library and in the bean dropdown, so the
+  fact is visible where you pick a bean rather than living in a parenthetical
+  typed into the name.
 - **Half-star scores from the history.** Each star is two targets: its left half
   sets the half step, its right half the whole one.
 - **Strength and score can be filled in from the history too.** A shot logged

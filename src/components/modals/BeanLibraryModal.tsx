@@ -8,6 +8,7 @@ import { getBestDialIn, getDialInProgression } from '../../lib/dialIn';
 import { useFocusTrap } from '../../hooks';
 import DialInSparkline from '../DialInSparkline';
 import Icons from '../Icons';
+import DecafBadge from '../DecafBadge';
 
 interface BeanLibraryModalProps {
     open: boolean;
@@ -375,7 +376,7 @@ export default function BeanLibraryModal({
                                             className={`bean-card ${!bean.isActive ? 'bean-card--inactive' : ''} ${editing?.id === bean.id ? 'bean-card--editing' : ''}`}
                                         >
                                             <div className="bean-card__main">
-                                                <div className="bean-card__name">{bean.name}</div>
+                                                <div className="bean-card__name">{bean.name}{bean.isDecaf && <> <DecafBadge /></>}</div>
                                                 <div className="bean-card__meta">
                                                     {bean.roaster && <span>{bean.roaster}</span>}
                                                     {bean.origin && <span>{bean.origin}</span>}
