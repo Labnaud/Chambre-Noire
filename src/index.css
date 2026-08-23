@@ -4872,6 +4872,48 @@ textarea:focus-visible {
   margin-top: 0.625rem;
 }
 
+/* Tapping a star fills in the score from the history view. Whole steps only --
+   half-star targets are too fine for a thumb; the form has the finer control. */
+.rate-stars {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.rate-star {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-subtle);
+  cursor: pointer;
+  transition: var(--transition-base);
+}
+
+.rate-star .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.rate-star:hover,
+.rate-star:focus-visible {
+  color: var(--color-star);
+  transform: scale(1.1);
+}
+
+/* Hovering one star lights the ones before it, so the value reads before the
+   tap lands. */
+.rate-stars:hover .rate-star {
+  color: var(--color-star);
+}
+
+.rate-stars .rate-star:hover ~ .rate-star {
+  color: var(--color-subtle);
+}
+
 .rate-chip {
   flex: 1 1 auto;
   padding: 0.5rem 0.75rem;

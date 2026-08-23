@@ -1,4 +1,4 @@
-import type { Rating, ShotLog } from '../../types';
+import type { Rating, ShotLog, Strength } from '../../types';
 import { useFocusTrap } from '../../hooks';
 import Icons from '../Icons';
 import ShotDetailView from '../ShotDetailView';
@@ -15,6 +15,8 @@ interface ShotDetailModalProps {
     onDuplicate: (shot: ShotLog) => void;
     onToggleCompare: (id: string) => void;
     onRate: (id: string, rating: Rating) => void;
+    onSetStrength: (id: string, strength: Strength) => void;
+    onSetScore: (id: string, score: number) => void;
 }
 
 export default function ShotDetailModal({
@@ -29,6 +31,8 @@ export default function ShotDetailModal({
     onDuplicate,
     onToggleCompare,
     onRate,
+    onSetStrength,
+    onSetScore,
 }: ShotDetailModalProps) {
     const modalRef = useFocusTrap<HTMLDivElement>(shot !== null);
     if (!shot) return null;
@@ -74,6 +78,8 @@ export default function ShotDetailModal({
                         isFavorite={isFavorite}
                         ratingConfig={ratingConfig}
                         onRate={onRate}
+                        onSetStrength={onSetStrength}
+                        onSetScore={onSetScore}
                     />
                 </div>
                 <div className="modal__footer">

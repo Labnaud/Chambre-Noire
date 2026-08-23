@@ -6,6 +6,21 @@ provenance; none of that numbering carries over, so the same number appears
 twice in this file with different dates. Chambre Noire's releases are the ones
 above that heading.
 
+## [Unreleased]
+
+### Added
+- **Strength and score can be filled in from the history too.** A shot logged
+  before it was drunk is missing all three readings, but only the taste was ever
+  asked for — so a shot could be rated from the log and still sit there with no
+  strength and no score, which is the split 1.4.0 set out to close. The detail
+  view now asks *How strong was it?* and *How good was it?* alongside *How did
+  it taste?*, and each prompt disappears as it is answered.
+
+### Fixed
+- The expanded history keeps its own copy of the previewed shot, so an
+  assessment made there has to be mirrored into it. Only the taste was, which
+  left the other two prompts asking questions already answered.
+
 ## [1.4.1] - 2026-08-22
 
 ### Fixed

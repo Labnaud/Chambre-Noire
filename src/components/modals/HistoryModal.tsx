@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { ShotLog, FavoritesMap, Rating } from '../../types';
+import type { ShotLog, FavoritesMap, Rating, Strength } from '../../types';
 import { filterShots } from '../../lib/shots';
 import { useFocusTrap } from '../../hooks';
 import Icons from '../Icons';
@@ -27,6 +27,8 @@ interface HistoryModalProps {
     onDuplicateShot: (shot: ShotLog) => void;
     onDeleteShot: (id: string) => void;
     onRate: (id: string, rating: Rating) => void;
+    onSetStrength: (id: string, strength: Strength) => void;
+    onSetScore: (id: string, score: number) => void;
 }
 
 export default function HistoryModal({
@@ -50,6 +52,8 @@ export default function HistoryModal({
     onDuplicateShot,
     onDeleteShot,
     onRate,
+    onSetStrength,
+    onSetScore,
 }: HistoryModalProps) {
     const [previewShot, setPreviewShot] = useState<ShotLog | null>(null);
     const modalRef = useFocusTrap<HTMLDivElement>();
@@ -57,6 +61,9 @@ export default function HistoryModal({
     if (!open) return null;
 
     const filteredShots = filterShots(sortedShots, beanFilter, notesSearch, hiddenBeans);
+
+    const patchPreview = (id: string, patch: Partial<ShotLog>) =>
+        setPreviewShot(prev => (prev && prev.id === id ? { ...prev, ...patch } : prev));
 
     return (
         <div className="modal-overlay" onClick={onClose}>
@@ -151,9 +158,21 @@ export default function HistoryModal({
                                         use24Hour={use24Hour}
                                         isFavorite={favorites[previewShot.beanName.toLowerCase()] === previewShot.id}
                                         ratingConfig={ratingConfig}
+                                        /* This pane holds its own copy of the shot, so
+                                           every assessment has to be mirrored into it or
+                                           the prompt goes on asking a question already
+                                           answered. */
                                         onRate={(id, rating) => {
                                             onRate(id, rating);
-                                            setPreviewShot(prev => (prev && prev.id === id ? { ...prev, rating } : prev));
+                                            patchPreview(id, { rating });
+                                        }}
+                                        onSetStrength={(id, strength) => {
+                                            onSetStrength(id, strength);
+                                            patchPreview(id, { strength });
+                                        }}
+                                        onSetScore={(id, score) => {
+                                            onSetScore(id, score);
+                                            patchPreview(id, { score });
                                         }}
                                     />
 

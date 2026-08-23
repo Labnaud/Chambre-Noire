@@ -1,5 +1,5 @@
-import type { Rating, ShotLog } from '../types';
-import { RATINGS, RATING_COLORS, SCORE_MAX } from '../constants';
+import type { Rating, Strength, ShotLog } from '../types';
+import { RATINGS, RATING_COLORS, SCORE_MAX, STRENGTHS } from '../constants';
 import { formatDateLong } from '../lib/format';
 import { getRatioLabel } from '../lib/dialIn';
 import { describeBrew, hotWaterGrams, yieldLabel, formatDuration } from '../lib/brew';
@@ -11,9 +11,13 @@ interface ShotDetailViewProps {
     isFavorite: boolean;
     ratingConfig: Record<Rating, { icon: () => React.JSX.Element; colorClass: string }>;
     onRate: (id: string, rating: Rating) => void;
+    onSetStrength: (id: string, strength: Strength) => void;
+    onSetScore: (id: string, score: number) => void;
 }
 
-export default function ShotDetailView({ shot, use24Hour, isFavorite, ratingConfig, onRate }: ShotDetailViewProps) {
+export default function ShotDetailView({
+    shot, use24Hour, isFavorite, ratingConfig, onRate, onSetStrength, onSetScore,
+}: ShotDetailViewProps) {
     const config = shot.rating ? ratingConfig[shot.rating] : null;
     const ShotIcon = config?.icon;
     const ratioLabel = getRatioLabel(shot.doseIn, shot.doseOut, shot.method);
@@ -45,11 +49,60 @@ export default function ShotDetailView({ shot, use24Hour, isFavorite, ratingConf
                 </div>
             )}
 
-            {shot.score !== undefined && (
+            {/* A shot logged before it was drunk is missing all three readings, not
+                just the taste. Each is asked for on its own so you can answer
+                what you know; the view keeps asking for whatever is still
+                blank. */}
+            {shot.strength === undefined && (
+                <div className="shot-detail__rate-prompt">
+                    <span className="shot-detail__label">How strong was it?</span>
+                    <div className="rate-chips">
+                        {STRENGTHS.map(({ value, label, tone }) => (
+                            <button
+                                key={value}
+                                type="button"
+                                className="rate-chip"
+                                /* .rate-chip paints itself from this variable, which the
+                                   taste chips set inline too. Weak and overwhelming read
+                                   as the miss they are; the target reads as the target. */
+                                style={{
+                                    '--rating-color': tone === 'target'
+                                        ? 'var(--color-balanced)'
+                                        : tone === 'under'
+                                            ? 'var(--color-sour)'
+                                            : 'var(--color-bitter)',
+                                } as React.CSSProperties}
+                                onClick={() => onSetStrength(shot.id, value)}
+                            >
+                                {label}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            )}
+
+            {shot.score !== undefined ? (
                 <div className="shot-detail__score">
                     <Icons.Star filled />
                     <span className="shot-detail__score-value">{shot.score.toFixed(1)}</span>
                     <span className="shot-detail__score-max">/ {SCORE_MAX}</span>
+                </div>
+            ) : (
+                <div className="shot-detail__rate-prompt">
+                    <span className="shot-detail__label">How good was it?</span>
+                    <div className="rate-stars">
+                        {Array.from({ length: SCORE_MAX }, (_, i) => i + 1).map((n) => (
+                            <button
+                                key={n}
+                                type="button"
+                                className="rate-star"
+                                onClick={() => onSetScore(shot.id, n)}
+                                aria-label={`Score ${n} out of ${SCORE_MAX}`}
+                            >
+                                <Icons.Star />
+                            </button>
+                        ))}
+                    </div>
                 </div>
             )}
 

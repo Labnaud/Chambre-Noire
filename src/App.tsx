@@ -1,12 +1,12 @@
 import { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import type { FormEvent } from 'react';
-import type { ShotLog, Rating, BeanProfile, FavoritesMap, MaintenanceEvent, CaffeineEntry } from './types';
+import type { ShotLog, Rating, Strength, BeanProfile, FavoritesMap, MaintenanceEvent, CaffeineEntry } from './types';
 import { generateId } from './lib/format';
 import { LAST_BACKUP_KEY, backupState, shouldNudge, nudgeMessage } from './lib/backupReminder';
 import { getLogMessage } from './lib/milestones';
 import { getSuggestedSettings } from './lib/suggestions';
 import { getMaintenanceAlerts } from './lib/maintenance';
-import { RATINGS, RATING_COLORS, BALANCED_RATING_INDEX, GRIND_MIN, GRIND_MAX } from './constants';
+import { RATINGS, RATING_COLORS, BALANCED_RATING_INDEX, GRIND_MIN, GRIND_MAX, STRENGTHS } from './constants';
 import { useToast, useConfirm, useShots, useBeans, useFavorites, useTheme, useShotForm, useKeyboardShortcuts, useBeanAutocomplete, useMaintenance, useScrollLock, useIntake, useCaffeinePrefs, useCaffeineExclusions } from './hooks';
 import Icons from './components/Icons';
 import Header from './components/Header';
@@ -310,13 +310,28 @@ function App() {
     showToast(`Logged ${recipe.beanName} from your target recipe`, 'success');
   };
 
-  const rateShot = (shotId: string, rating: Rating) => {
+  /**
+   * Fills in part of the assessment on a shot logged before it was drunk. Taste,
+   * strength and score are asked for separately here rather than as one form:
+   * you are standing over a cup answering what you can, and the detail view goes
+   * on asking for whatever is still missing.
+   */
+  const assessShot = (shotId: string, patch: Partial<Pick<ShotLog, 'rating' | 'strength' | 'score'>>, note: string) => {
     const shot = shots.find(s => s.id === shotId);
     if (!shot) return;
-    updateShot({ ...shot, rating });
-    setSelectedShot(prev => (prev && prev.id === shotId ? { ...prev, rating } : prev));
-    showToast(`Rated ${rating}`, 'success');
+    updateShot({ ...shot, ...patch });
+    setSelectedShot(prev => (prev && prev.id === shotId ? { ...prev, ...patch } : prev));
+    showToast(note, 'success');
   };
+
+  const rateShot = (shotId: string, rating: Rating) =>
+    assessShot(shotId, { rating }, `Rated ${rating}`);
+
+  const setShotStrength = (shotId: string, strength: Strength) =>
+    assessShot(shotId, { strength }, `Strength: ${STRENGTHS.find(s => s.value === strength)?.label ?? strength}`);
+
+  const setShotScore = (shotId: string, score: number) =>
+    assessShot(shotId, { score }, `Scored ${score}`);
 
   // Shared by logging and editing, so an edit cannot silently keep the old time.
   const readExtractionTime = (): number | undefined => {
@@ -694,7 +709,9 @@ function App() {
           toggleCompareShot(id);
           showToast(wasCompared ? 'Removed from comparison' : 'Added to comparison', 'info');
         }}
-      />
+      onSetStrength={setShotStrength}
+            onSetScore={setShotScore}
+            />
 
       <Suspense fallback={null}>
         {showBeanLibrary && (
@@ -779,7 +796,9 @@ function App() {
             onDuplicateShot={duplicateShot}
             onDeleteShot={confirmDeleteShot}
             onRate={rateShot}
-          />
+          onSetStrength={setShotStrength}
+            onSetScore={setShotScore}
+            />
         )}
 
         {showSettings && (
