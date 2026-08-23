@@ -12,6 +12,7 @@ interface HistoryModalProps {
     sortedShots: ShotLog[];
     hiddenBeans: Set<string>;
     favorites: FavoritesMap;
+    isDecaf: (beanName: string) => boolean;
     beanFilter: string;
     setBeanFilter: (v: string) => void;
     notesSearch: string;
@@ -37,6 +38,7 @@ export default function HistoryModal({
     sortedShots,
     hiddenBeans,
     favorites,
+    isDecaf,
     beanFilter,
     setBeanFilter,
     notesSearch,
@@ -127,6 +129,7 @@ export default function HistoryModal({
                                         key={shot.id}
                                         shot={shot}
                                         isFavorite={favorites[shot.beanName.toLowerCase()] === shot.id}
+                                        isDecaf={isDecaf(shot.beanName)}
                                         isSelected={previewShot?.id === shot.id}
                                         use24Hour={use24Hour}
                                         ratingConfig={ratingConfig}

@@ -3,10 +3,12 @@ import { formatDate } from '../lib/format';
 import { getRatioLabel } from '../lib/dialIn';
 import { describeBrew, hotWaterGrams, formatDuration } from '../lib/brew';
 import Icons from './Icons';
+import DecafBadge from './DecafBadge';
 
 interface ShotHistoryRowProps {
     shot: ShotLog;
     isFavorite: boolean;
+    isDecaf: boolean;
     isSelected?: boolean;
     justLogged?: boolean;
     use24Hour: boolean;
@@ -23,6 +25,7 @@ interface ShotHistoryRowProps {
 export default function ShotHistoryRow({
     shot,
     isFavorite,
+    isDecaf,
     isSelected,
     justLogged,
     use24Hour,
@@ -51,7 +54,10 @@ export default function ShotHistoryRow({
                     {ShotIcon ? <ShotIcon /> : <span className="rating-unrated-mark" aria-hidden="true">?</span>}
                 </span>
                 <span className="history-item__details">
-                    <span className="history-item__bean">{shot.beanName}</span>
+                    <span className="history-item__bean">
+                        <span className="history-item__bean-name">{shot.beanName}</span>
+                        {isDecaf && <DecafBadge />}
+                    </span>
                     <span className="history-item__meta">
                         {describeBrew(shot)} • {formatDate(shot.timestamp, use24Hour)}
                     </span>

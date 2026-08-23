@@ -17,9 +17,10 @@ above that heading.
   lives on the bean, not the shot, so marking a bag fixes its history too.
   Decaf is not caffeine-free: the standard removes about 97%, and the remainder
   is counted rather than rounded away.
-- **A Decaf badge** on the bean in the library and in the bean dropdown, so the
-  fact is visible where you pick a bean rather than living in a parenthetical
-  typed into the name.
+- **A Decaf badge** on the bean in the library, in the bean dropdown, and on
+  every shot in the history, so the fact is visible where you pick a bean and
+  where you review what you drank, rather than living in a parenthetical typed
+  into the name.
 - **Half-star scores from the history.** Each star is two targets: its left half
   sets the half step, its right half the whole one.
 - **Strength and score can be filled in from the history too.** A shot logged
@@ -36,6 +37,12 @@ above that heading.
   particular could be set once and never corrected.
 
 ### Fixed
+- **A long bean name no longer pushes the phone layout sideways.** The history
+  column is a grid item, which defaults to `min-width: auto`, so the longest
+  unbreakable string inside it — the bean name — set the column's floor and the
+  whole page scrolled horizontally. A real 38-character name was enough to shift
+  the layout by 118 px. The column and the filter row are now allowed to shrink,
+  and the name truncates instead.
 - **The menu button no longer floats over open modals.** It sat at `z-index:
   1002` against the modal layer's `1000`, so on a phone it stayed lit above the
   dimmed sheet with the sheet's own close button just below it — two crosses in

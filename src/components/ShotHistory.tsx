@@ -8,6 +8,7 @@ interface ShotHistoryProps {
     sortedShots: ShotLog[];
     hiddenBeans: Set<string>;
     favorites: FavoritesMap;
+    isDecaf: (beanName: string) => boolean;
     justLoggedId?: string | null;
     use24Hour: boolean;
     beanFilter: string;
@@ -27,6 +28,7 @@ export default function ShotHistory({
     sortedShots,
     hiddenBeans,
     favorites,
+    isDecaf,
     justLoggedId,
     use24Hour,
     beanFilter,
@@ -107,6 +109,7 @@ export default function ShotHistory({
                             key={shot.id}
                             shot={shot}
                             isFavorite={favorites[shot.beanName.toLowerCase()] === shot.id}
+                            isDecaf={isDecaf(shot.beanName)}
                             justLogged={shot.id === justLoggedId}
                             use24Hour={use24Hour}
                             ratingConfig={ratingConfig}

@@ -646,6 +646,7 @@ function App() {
             sortedShots={sortedShots}
             hiddenBeans={hiddenBeans}
             favorites={favorites}
+            isDecaf={isDecaf}
             justLoggedId={justLoggedId}
             use24Hour={use24Hour}
             beanFilter={beanFilter}
@@ -778,6 +779,7 @@ function App() {
             sortedShots={sortedShots}
             hiddenBeans={hiddenBeans}
             favorites={favorites}
+            isDecaf={isDecaf}
             beanFilter={beanFilter}
             setBeanFilter={setBeanFilter}
             notesSearch={notesSearch}
