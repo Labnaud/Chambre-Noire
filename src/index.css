@@ -4306,7 +4306,7 @@ button.grind-control__value:hover {
     color: var(--color-cream);
     cursor: pointer;
     transition: var(--transition-base);
-    z-index: 1002;
+    z-index: 902;
   }
 
   .header__hamburger:hover {
@@ -4333,7 +4333,7 @@ button.grind-control__value:hover {
     border-top: none;
     border-radius: 0 0 var(--radius-md) var(--radius-md);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-    z-index: 1001;
+    z-index: 901;
     animation: slideDown 0.2s ease-out;
   }
 
@@ -4372,7 +4372,7 @@ button.grind-control__value:hover {
     right: 0;
     bottom: 0;
     background: rgba(0, 0, 0, 0.5);
-    z-index: 1000;
+    z-index: 900;
   }
 
     .header__title {
@@ -4872,46 +4872,89 @@ textarea:focus-visible {
   margin-top: 0.625rem;
 }
 
-/* Tapping a star fills in the score from the history view. Whole steps only --
-   half-star targets are too fine for a thumb; the form has the finer control. */
-.rate-stars {
+/* The assessment on a shot logged before it was drunk. Each row stays live
+   after it is answered: these are filled in from memory and a mis-tap should
+   not be permanent. */
+.shot-detail__assess {
   display: flex;
-  gap: 0.25rem;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-bottom: 0.9rem;
 }
 
-.rate-star {
+.shot-detail__assess-row {
   display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.shot-detail__score-inline {
+  margin-left: 0.45rem;
+  color: var(--color-star);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.rate-stars {
+  display: flex;
+  gap: 0.2rem;
+}
+
+/* Two targets per star: the left half sets the half step, the right half the
+   whole one. Splitting the button rather than the icon keeps each target a
+   real element, so it can be tapped and reached by keyboard. */
+.rate-star {
+  position: relative;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 0;
-  background: none;
+  width: 40px;
+  height: 40px;
   color: var(--color-subtle);
-  cursor: pointer;
-  transition: var(--transition-base);
 }
 
 .rate-star .icon {
-  width: 22px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
+  pointer-events: none;
 }
 
-.rate-star:hover,
-.rate-star:focus-visible {
-  color: var(--color-star);
-  transform: scale(1.1);
-}
+.rate-star--full { color: var(--color-star); }
 
-/* Hovering one star lights the ones before it, so the value reads before the
-   tap lands. */
-.rate-stars:hover .rate-star {
+/* Half: the filled icon clipped down the middle, over an empty one. */
+.rate-star--half {
   color: var(--color-star);
 }
 
-.rate-stars .rate-star:hover ~ .rate-star {
-  color: var(--color-subtle);
+.rate-star--half .icon {
+  clip-path: inset(0 50% 0 0);
+}
+
+.rate-star--half::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: none;
+}
+
+.rate-star__half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.rate-star__half--left { left: 0; }
+.rate-star__half--right { right: 0; }
+
+.rate-star__half:focus-visible {
+  outline: 2px solid var(--color-caramel);
+  outline-offset: -2px;
 }
 
 .rate-chip {
@@ -4928,6 +4971,16 @@ textarea:focus-visible {
   cursor: pointer;
   transition: var(--transition-base);
 }
+
+/* The chosen chip reads as chosen rather than as one of five equal offers. Placed after .rate-chip: same specificity, so
+   order is what decides. */
+.rate-chip--on {
+  background: var(--rating-color);
+  border-color: var(--rating-color);
+  color: var(--color-black-coffee);
+  font-weight: 600;
+}
+
 
 .rate-chip:hover {
   background: color-mix(in srgb, var(--rating-color) 22%, transparent);

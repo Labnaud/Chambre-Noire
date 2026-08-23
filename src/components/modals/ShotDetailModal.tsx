@@ -8,7 +8,6 @@ interface ShotDetailModalProps {
     use24Hour: boolean;
     isFavorite: boolean;
     isCompared: boolean;
-    ratingConfig: Record<Rating, { icon: () => React.JSX.Element; colorClass: string }>;
     onClose: () => void;
     onEdit: (shot: ShotLog) => void;
     onDelete: (id: string) => void;
@@ -24,7 +23,6 @@ export default function ShotDetailModal({
     use24Hour,
     isFavorite,
     isCompared,
-    ratingConfig,
     onClose,
     onEdit,
     onDelete,
@@ -76,7 +74,6 @@ export default function ShotDetailModal({
                         shot={shot}
                         use24Hour={use24Hour}
                         isFavorite={isFavorite}
-                        ratingConfig={ratingConfig}
                         onRate={onRate}
                         onSetStrength={onSetStrength}
                         onSetScore={onSetScore}

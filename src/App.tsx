@@ -698,7 +698,6 @@ function App() {
         use24Hour={use24Hour}
         isFavorite={!!selectedShot && favorites[selectedShot.beanName.toLowerCase()] === selectedShot.id}
         isCompared={!!selectedShot && compareShots.includes(selectedShot.id)}
-        ratingConfig={RATING_CONFIG}
         onClose={() => setSelectedShot(null)}
         onEdit={openEditShot}
         onDelete={confirmDeleteShot}

@@ -157,7 +157,6 @@ export default function HistoryModal({
                                         shot={previewShot}
                                         use24Hour={use24Hour}
                                         isFavorite={favorites[previewShot.beanName.toLowerCase()] === previewShot.id}
-                                        ratingConfig={ratingConfig}
                                         /* This pane holds its own copy of the shot, so
                                            every assessment has to be mirrored into it or
                                            the prompt goes on asking a question already

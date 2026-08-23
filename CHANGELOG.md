@@ -9,6 +9,8 @@ above that heading.
 ## [Unreleased]
 
 ### Added
+- **Half-star scores from the history.** Each star is two targets: its left half
+  sets the half step, its right half the whole one.
 - **Strength and score can be filled in from the history too.** A shot logged
   before it was drunk is missing all three readings, but only the taste was ever
   asked for — so a shot could be rated from the log and still sit there with no
@@ -16,7 +18,18 @@ above that heading.
   view now asks *How strong was it?* and *How good was it?* alongside *How did
   it taste?*, and each prompt disappears as it is answered.
 
+### Changed
+- The assessment reads strength, then taste, then score -- the order the cup
+  gives them up -- and every row stays live after it is answered. These are
+  filled in from memory, so a mis-tap should not be permanent; the score in
+  particular could be set once and never corrected.
+
 ### Fixed
+- **The menu button no longer floats over open modals.** It sat at `z-index:
+  1002` against the modal layer's `1000`, so on a phone it stayed lit above the
+  dimmed sheet with the sheet's own close button just below it — two crosses in
+  one corner. The mobile menu only ever needed to order itself, so its three
+  layers moved into the 900s.
 - The expanded history keeps its own copy of the previewed shot, so an
   assessment made there has to be mirrored into it. Only the taste was, which
   left the other two prompts asking questions already answered.

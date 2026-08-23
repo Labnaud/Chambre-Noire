@@ -1,5 +1,5 @@
 import type { Rating, Strength, ShotLog } from '../types';
-import { RATINGS, RATING_COLORS, SCORE_MAX, STRENGTHS } from '../constants';
+import { RATINGS, RATING_COLORS, SCORE_MAX, SCORE_STEP, STRENGTHS } from '../constants';
 import { formatDateLong } from '../lib/format';
 import { getRatioLabel } from '../lib/dialIn';
 import { describeBrew, hotWaterGrams, yieldLabel, formatDuration } from '../lib/brew';
@@ -9,62 +9,30 @@ interface ShotDetailViewProps {
     shot: ShotLog;
     use24Hour: boolean;
     isFavorite: boolean;
-    ratingConfig: Record<Rating, { icon: () => React.JSX.Element; colorClass: string }>;
     onRate: (id: string, rating: Rating) => void;
     onSetStrength: (id: string, strength: Strength) => void;
     onSetScore: (id: string, score: number) => void;
 }
 
 export default function ShotDetailView({
-    shot, use24Hour, isFavorite, ratingConfig, onRate, onSetStrength, onSetScore,
+    shot, use24Hour, isFavorite, onRate, onSetStrength, onSetScore,
 }: ShotDetailViewProps) {
-    const config = shot.rating ? ratingConfig[shot.rating] : null;
-    const ShotIcon = config?.icon;
     const ratioLabel = getRatioLabel(shot.doseIn, shot.doseOut, shot.method);
 
     return (
         <>
-            {config && ShotIcon ? (
-                <div className={`shot-detail__rating shot-detail__rating--${config.colorClass}`}>
-                    <ShotIcon />
-                    <span>{shot.rating}</span>
-                    {isFavorite && <span className="shot-detail__fav-badge"><Icons.Star filled /> Favorite</span>}
-                </div>
-            ) : (
-                <div className="shot-detail__rate-prompt">
-                    <span className="shot-detail__label">How did it taste?</span>
-                    <div className="rate-chips">
-                        {RATINGS.map((r) => (
-                            <button
-                                key={r}
-                                type="button"
-                                className="rate-chip"
-                                style={{ '--rating-color': RATING_COLORS[r] } as React.CSSProperties}
-                                onClick={() => onRate(shot.id, r)}
-                            >
-                                {r}
-                            </button>
-                        ))}
-                    </div>
-                </div>
-            )}
-
-            {/* A shot logged before it was drunk is missing all three readings, not
-                just the taste. Each is asked for on its own so you can answer
-                what you know; the view keeps asking for whatever is still
-                blank. */}
-            {shot.strength === undefined && (
-                <div className="shot-detail__rate-prompt">
+            {/* Strength, then taste, then score: the order the cup gives them up.
+                Each stays editable after it is answered -- these are filled in
+                from memory, and a mis-tap should not be permanent. */}
+            <div className="shot-detail__assess">
+                <div className="shot-detail__assess-row">
                     <span className="shot-detail__label">How strong was it?</span>
                     <div className="rate-chips">
                         {STRENGTHS.map(({ value, label, tone }) => (
                             <button
                                 key={value}
                                 type="button"
-                                className="rate-chip"
-                                /* .rate-chip paints itself from this variable, which the
-                                   taste chips set inline too. Weak and overwhelming read
-                                   as the miss they are; the target reads as the target. */
+                                className={`rate-chip ${shot.strength === value ? 'rate-chip--on' : ''}`}
                                 style={{
                                     '--rating-color': tone === 'target'
                                         ? 'var(--color-balanced)'
@@ -72,6 +40,7 @@ export default function ShotDetailView({
                                             ? 'var(--color-sour)'
                                             : 'var(--color-bitter)',
                                 } as React.CSSProperties}
+                                aria-pressed={shot.strength === value}
                                 onClick={() => onSetStrength(shot.id, value)}
                             >
                                 {label}
@@ -79,32 +48,62 @@ export default function ShotDetailView({
                         ))}
                     </div>
                 </div>
-            )}
 
-            {shot.score !== undefined ? (
-                <div className="shot-detail__score">
-                    <Icons.Star filled />
-                    <span className="shot-detail__score-value">{shot.score.toFixed(1)}</span>
-                    <span className="shot-detail__score-max">/ {SCORE_MAX}</span>
-                </div>
-            ) : (
-                <div className="shot-detail__rate-prompt">
-                    <span className="shot-detail__label">How good was it?</span>
-                    <div className="rate-stars">
-                        {Array.from({ length: SCORE_MAX }, (_, i) => i + 1).map((n) => (
+                <div className="shot-detail__assess-row">
+                    <span className="shot-detail__label">
+                        How did it taste?
+                        {isFavorite && <span className="shot-detail__fav-badge"><Icons.Star filled /> Favorite</span>}
+                    </span>
+                    <div className="rate-chips">
+                        {RATINGS.map((r) => (
                             <button
-                                key={n}
+                                key={r}
                                 type="button"
-                                className="rate-star"
-                                onClick={() => onSetScore(shot.id, n)}
-                                aria-label={`Score ${n} out of ${SCORE_MAX}`}
+                                className={`rate-chip ${shot.rating === r ? 'rate-chip--on' : ''}`}
+                                style={{ '--rating-color': RATING_COLORS[r] } as React.CSSProperties}
+                                aria-pressed={shot.rating === r}
+                                onClick={() => onRate(shot.id, r)}
                             >
-                                <Icons.Star />
+                                {r}
                             </button>
                         ))}
                     </div>
                 </div>
-            )}
+
+                <div className="shot-detail__assess-row">
+                    <span className="shot-detail__label">
+                        How good was it?
+                        {shot.score !== undefined && (
+                            <span className="shot-detail__score-inline">{shot.score.toFixed(1)} / {SCORE_MAX}</span>
+                        )}
+                    </span>
+                    {/* Each star is two targets: its left half sets the half step,
+                        its right half the whole one. */}
+                    <div className="rate-stars">
+                        {Array.from({ length: SCORE_MAX }, (_, i) => i + 1).map((n) => {
+                            const value = shot.score ?? 0;
+                            const state = value >= n ? 'full' : value >= n - SCORE_STEP ? 'half' : 'empty';
+                            return (
+                                <span key={n} className={`rate-star rate-star--${state}`}>
+                                    <button
+                                        type="button"
+                                        className="rate-star__half rate-star__half--left"
+                                        aria-label={`Score ${n - SCORE_STEP} out of ${SCORE_MAX}`}
+                                        onClick={() => onSetScore(shot.id, n - SCORE_STEP)}
+                                    />
+                                    <button
+                                        type="button"
+                                        className="rate-star__half rate-star__half--right"
+                                        aria-label={`Score ${n} out of ${SCORE_MAX}`}
+                                        onClick={() => onSetScore(shot.id, n)}
+                                    />
+                                    <Icons.Star filled={state !== 'empty'} />
+                                </span>
+                            );
+                        })}
+                    </div>
+                </div>
+            </div>
 
             <div className="shot-detail__timestamp">
                 {formatDateLong(shot.timestamp, use24Hour)}
