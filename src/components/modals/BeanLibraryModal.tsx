@@ -175,6 +175,17 @@ export default function BeanLibraryModal({
                                 value={name}
                                 onChange={(e) => setName(e.target.value)}
                             />
+                            {/* Directly under the name, because that is what it
+                                qualifies. */}
+                            <label className="bean-form__check" htmlFor="bean-decaf">
+                                <input
+                                    id="bean-decaf"
+                                    type="checkbox"
+                                    checked={isDecaf}
+                                    onChange={(e) => setIsDecaf(e.target.checked)}
+                                />
+                                <span>Decaffeinated</span>
+                            </label>
                         </div>
                         <div className="form-row">
                             <div className="form-group">
@@ -315,23 +326,6 @@ export default function BeanLibraryModal({
                                 />
                             </div>
                         </div>
-                        <div className="form-group">
-                            <label className="bean-form__check" htmlFor="bean-decaf">
-                                <input
-                                    id="bean-decaf"
-                                    type="checkbox"
-                                    checked={isDecaf}
-                                    onChange={(e) => setIsDecaf(e.target.checked)}
-                                />
-                                <span>Decaffeinated</span>
-                            </label>
-                            <p className="form-hint">
-                                Decaf is not caffeine-free, but close: brews from this bean
-                                count at roughly a thirtieth of the usual caffeine, in the
-                                bedtime forecast and the lifetime total alike.
-                            </p>
-                        </div>
-
                         <div className="form-group">
                             <label className="form-label" htmlFor="bean-unlogged">Drunk without logging (g)</label>
                             <input
