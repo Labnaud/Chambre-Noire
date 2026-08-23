@@ -86,6 +86,11 @@ export interface BeanProfile {
    */
   unloggedGrams?: number;
   pricePaid?: number; // in the user's own currency
+  /**
+   * Decaffeinated. A property of the bean rather than the shot: the same bag is
+   * decaf however it is brewed, and marking it here fixes the history too.
+   */
+  isDecaf?: boolean;
   repurchase?: Repurchase;
   isActive: boolean;
   createdAt: Date;

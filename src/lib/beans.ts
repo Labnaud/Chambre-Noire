@@ -83,3 +83,22 @@ export function getFreshnessAlert(beanName: string, beans: BeanProfile[]): Fresh
         text: `${profile.name} ${age}${advice}`,
     };
 }
+
+/**
+ * Whether a shot's bean is decaffeinated. Resolved by name because that is the
+ * only link a shot keeps to its bean; an unknown bean is treated as regular,
+ * which errs on the side of counting caffeine rather than missing it.
+ */
+export function isDecafBean(beanName: string, beans: BeanProfile[]): boolean {
+    const key = beanName.trim().toLowerCase();
+    if (!key) return false;
+    return beans.find(b => b.name.trim().toLowerCase() === key)?.isDecaf === true;
+}
+
+/** A lookup for the whole shot list at once, so a render does not scan per shot. */
+export function decafLookup(beans: BeanProfile[]): (beanName: string) => boolean {
+    const decaf = new Set(
+        beans.filter(b => b.isDecaf).map(b => b.name.trim().toLowerCase()),
+    );
+    return (beanName: string) => decaf.has(beanName.trim().toLowerCase());
+}

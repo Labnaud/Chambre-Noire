@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
     computeCaffeine, DAILY_LIMIT, caffeineLevelAt, solveKa, resolveBedtime,
-    computeForecast, dosesFromShots, allDoses, resolveTimeToday, includedShots, caffeineForShot,
+    computeForecast, dosesFromShots, allDoses, resolveTimeToday, includedShots, caffeineForShot, DECAF_RETAINED,
 } from './caffeine';
 import type { ShotLog, Basket } from '../types';
 
@@ -353,5 +353,42 @@ describe('caffeineForShot', () => {
 
     it('falls back to the method default when no dose was logged', () => {
         expect(caffeineForShot(s({ method: 'V60', doseIn: undefined }))).toBe(170);
+    });
+});
+
+describe('decaf', () => {
+    const s = (over: Partial<ShotLog>): ShotLog => ({
+        id: '1', beanName: 'Velours Noir', method: 'Espresso', basket: 'Double',
+        grindSize: 18, doseIn: 18, timestamp: new Date(), ...over,
+    });
+
+    it('counts a decaf shot at a fraction of the same brew', () => {
+        const regular = caffeineForShot(s({}), false);
+        const decaf = caffeineForShot(s({}), true);
+        expect(regular).toBe(110);
+        expect(decaf).toBeLessThan(regular);
+        expect(decaf).toBe(Math.round(110 * DECAF_RETAINED));
+    });
+
+    it('is not zero — decaf still carries a little', () => {
+        expect(caffeineForShot(s({}), true)).toBeGreaterThan(0);
+    });
+
+    it('applies to filter brews too', () => {
+        const v60 = s({ method: 'V60', doseIn: 15 });
+        expect(caffeineForShot(v60, true)).toBeLessThan(caffeineForShot(v60, false));
+    });
+
+    it('leaves the forecast alone for regular beans', () => {
+        const shots = [s({ timestamp: new Date() })];
+        const none = dosesFromShots(shots);
+        const flagged = dosesFromShots(shots, () => false);
+        expect(flagged[0].mg).toBe(none[0].mg);
+    });
+
+    it('drops the forecast dose when the bean is flagged', () => {
+        const shots = [s({ timestamp: new Date() })];
+        expect(dosesFromShots(shots, () => true)[0].mg)
+            .toBeLessThan(dosesFromShots(shots)[0].mg);
     });
 });

@@ -5919,6 +5919,23 @@ textarea:focus-visible {
 }
 
 /* Explains a field whose meaning is not obvious from its label. */
+/* A plain checkbox row: the label is the target, so the whole line toggles. */
+.bean-form__check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-size: var(--text-sm);
+  color: var(--color-cream);
+}
+
+.bean-form__check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-caramel);
+  cursor: pointer;
+}
+
 .form-hint {
   margin: 0.4rem 0 0;
   color: var(--color-muted);

@@ -12,6 +12,9 @@ import CaffeineCurve from '../CaffeineCurve';
 import Icons from '../Icons';
 
 interface CaffeineModalProps {
+    /** Whether a bean is decaf. A predicate rather than the bean list: this
+     *  modal has no other reason to know about beans. */
+    isDecaf: (beanName: string) => boolean;
     open: boolean;
     shots: ShotLog[];
     intake: CaffeineEntry[];
@@ -60,6 +63,7 @@ const dayLabel = (d: Date, now: Date): string => {
 export default function CaffeineModal({
     open, shots, intake, prefs, setPref, onAddIntake, onDeleteIntake, onUpdateIntake,
     excludedShots, onExcludeShot, onRestoreShot, onClose,
+    isDecaf,
 }: CaffeineModalProps) {
     const modalRef = useFocusTrap<HTMLDivElement>();
     const [addOpen, setAddOpen] = useState(false);
@@ -76,8 +80,8 @@ export default function CaffeineModal({
 
     const now = new Date();
     const counted = includedShots(shots, excludedShots);
-    const daily = computeCaffeine(counted, intake);
-    const forecast = computeForecast(allDoses(counted, intake), prefs, now);
+    const daily = computeCaffeine(counted, intake, isDecaf);
+    const forecast = computeForecast(allDoses(counted, intake, isDecaf), prefs, now);
 
     const quickAdd = (presetLabel: string, presetMg: number) => {
         onAddIntake({ id: generateId(), label: presetLabel, mg: presetMg, timestamp: new Date() });
@@ -123,7 +127,7 @@ export default function CaffeineModal({
             kind: 'shot' as const,
             id: s.id,
             label: `${s.beanName} (${describeBrew(s)})`,
-            mg: caffeineForShot(s),
+            mg: caffeineForShot(s, isDecaf(s.beanName)),
             at: new Date(s.timestamp),
         }));
 
@@ -492,7 +496,7 @@ export default function CaffeineModal({
                                                     {s.beanName} ({describeBrew(s)})
                                                 </span>
                                                 <span className="caffeine-intake-row__meta">
-                                                    {caffeineForShot(s)} mg &middot; {clock(s.timestamp)}
+                                                    {caffeineForShot(s, isDecaf(s.beanName))} mg &middot; {clock(s.timestamp)}
                                                 </span>
                                                 <button
                                                     className="caffeine-intake-row__restore"

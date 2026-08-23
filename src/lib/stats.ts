@@ -1,7 +1,8 @@
 import type { ShotLog, Rating, BeanProfile, CaffeineEntry, BrewMethod } from '../types';
 import { RATINGS, TARGET_STRENGTH } from '../constants';
 import { describeBrew, profileFor } from './brew';
-import { caffeineForShot, ESPRESSO_MG_PER_G, FILTER_MG_PER_G } from './caffeine';
+import { decafLookup } from './beans';
+import { caffeineForShot, ESPRESSO_MG_PER_G, FILTER_MG_PER_G, DECAF_RETAINED } from './caffeine';
 
 export interface DayStat {
     date: string;
@@ -138,6 +139,7 @@ export function computeStats(
     beans: BeanProfile[] = [],
     intake: CaffeineEntry[] = [],
 ): ShotStats {
+    const isDecaf = decafLookup(beans);
     const totalShots = shots.length;
 
     const ratingCounts = RATINGS.reduce((acc, r) => {
@@ -173,13 +175,14 @@ export function computeStats(
         const filterShare = mine.length
             ? mine.filter(s => profileFor(s.method).ratioStyle === 'filter').length / mine.length
             : 0;
-        const rate = filterShare * FILTER_MG_PER_G + (1 - filterShare) * ESPRESSO_MG_PER_G;
+        const rate = (filterShare * FILTER_MG_PER_G + (1 - filterShare) * ESPRESSO_MG_PER_G)
+            * (b.isDecaf ? DECAF_RETAINED : 1);
         return sum + grams * rate;
     }, 0);
 
     // Caffeine and coffee actually consumed.
     const totalCaffeineMg = Math.round(
-        shots.reduce((sum, s) => sum + caffeineForShot(s), 0)
+        shots.reduce((sum, s) => sum + caffeineForShot(s, isDecaf(s.beanName)), 0)
         + unloggedMg
         + intake.reduce((sum, e) => sum + e.mg, 0),
     );

@@ -22,7 +22,7 @@ import ShotComparison from './components/ShotComparison';
 import { RATING_COLOR_CLASS } from './lib/ratings';
 import { saveStorageValue } from './lib/storage';
 import { getRecentShotsForBean } from './lib/shots';
-import { activeShots, inactiveBeanNames } from './lib/beans';
+import { activeShots, inactiveBeanNames, decafLookup } from './lib/beans';
 import { profileFor } from './lib/brew';
 import type { BrewMethod } from './types';
 
@@ -422,6 +422,7 @@ function App() {
   const [lastBackupAt, setLastBackupAt] = useState<string | null>(
     () => localStorage.getItem(LAST_BACKUP_KEY),
   );
+  const isDecaf = decafLookup(beans);
   const backup = backupState(shots, lastBackupAt);
   const backupNudge = shouldNudge(backup) ? nudgeMessage(backup) : null;
 
@@ -766,7 +767,8 @@ function App() {
             onExcludeShot={excludeShot}
             onRestoreShot={restoreShot}
             onClose={() => setShowCaffeine(false)}
-          />
+          isDecaf={isDecaf}
+            />
         )}
 
         {showHistoryModal && (

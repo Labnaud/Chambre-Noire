@@ -15,6 +15,15 @@ import { profileFor } from './brew';
  */
 export const ESPRESSO_MG_PER_G = 110 / 18;
 export const FILTER_MG_PER_G = 170 / 15;
+
+/**
+ * What a decaffeinated bean keeps. Decaf is not caffeine-free: the standard the
+ * word is sold under removes about 97%, and the EU allows up to 0.1% by dry
+ * mass against roughly 1.2% for regular arabica. 3% is the figure that follows
+ * from "97% removed", and it is deliberately the cautious end -- a decaf that
+ * reads slightly high at bedtime is a better failure than one that reads zero.
+ */
+export const DECAF_RETAINED = 0.03;
 const SHOTS_PER_BASKET: Record<string, number> = { 'Single': 1, 'Double': 2 };
 
 export const DAILY_LIMIT = 400; // mg
@@ -52,10 +61,14 @@ export const QUICK_ADD_PRESETS: { label: string; mg: number }[] = [
  * counted as a double espresso and came out about a third light. The basket now
  * only decides the fallback dose for an espresso that was logged without one.
  */
-export function caffeineForShot(shot: Pick<ShotLog, 'method' | 'basket' | 'doseIn'>): number {
+export function caffeineForShot(
+    shot: Pick<ShotLog, 'method' | 'basket' | 'doseIn'>,
+    decaf = false,
+): number {
     const profile = profileFor(shot.method);
     const isEspresso = profile.ratioStyle === 'espresso';
-    const perGram = isEspresso ? ESPRESSO_MG_PER_G : FILTER_MG_PER_G;
+    const perGram = (isEspresso ? ESPRESSO_MG_PER_G : FILTER_MG_PER_G)
+        * (decaf ? DECAF_RETAINED : 1);
 
     const fallbackDose = isEspresso && shot.basket === 'Single'
         ? profile.defaultDoseIn / 2
@@ -110,16 +123,25 @@ export function caffeineLevelAt(doses: CaffeineDose[], at: Date, halfLifeHours: 
     return Math.max(0, total);
 }
 
-export function dosesFromShots(shots: ShotLog[]): CaffeineDose[] {
-    return shots.map(s => ({ mg: caffeineForShot(s), at: new Date(s.timestamp) }));
+/**
+ * `isDecaf` is passed in rather than resolved here: decaf is a property of the
+ * bean, and this module has no business knowing about the bean library. Callers
+ * hand in a lookup built once for the whole list.
+ */
+export function dosesFromShots(shots: ShotLog[], isDecaf: (beanName: string) => boolean = () => false): CaffeineDose[] {
+    return shots.map(s => ({ mg: caffeineForShot(s, isDecaf(s.beanName)), at: new Date(s.timestamp) }));
 }
 
 export function dosesFromEntries(entries: CaffeineEntry[]): CaffeineDose[] {
     return entries.map(e => ({ mg: e.mg, at: new Date(e.timestamp) }));
 }
 
-export function allDoses(shots: ShotLog[], entries: CaffeineEntry[]): CaffeineDose[] {
-    return [...dosesFromShots(shots), ...dosesFromEntries(entries)];
+export function allDoses(
+    shots: ShotLog[],
+    entries: CaffeineEntry[],
+    isDecaf: (beanName: string) => boolean = () => false,
+): CaffeineDose[] {
+    return [...dosesFromShots(shots, isDecaf), ...dosesFromEntries(entries)];
 }
 
 // Turn an 'HH:MM' from a time-only input into an absolute instant. A time that
@@ -263,7 +285,11 @@ export interface CaffeineStats {
     dailyLimit: number;
 }
 
-export function computeCaffeine(shots: ShotLog[], entries: CaffeineEntry[] = []): CaffeineStats {
+export function computeCaffeine(
+    shots: ShotLog[],
+    entries: CaffeineEntry[] = [],
+    isDecaf: (beanName: string) => boolean = () => false,
+): CaffeineStats {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
@@ -277,7 +303,7 @@ export function computeCaffeine(shots: ShotLog[], entries: CaffeineEntry[] = [])
     const todayEntries = entries.filter(e => isToday(e.timestamp));
 
     const todayCaffeine =
-        todayShots.reduce((sum, s) => sum + caffeineForShot(s), 0) +
+        todayShots.reduce((sum, s) => sum + caffeineForShot(s, isDecaf(s.beanName)), 0) +
         todayEntries.reduce((sum, e) => sum + e.mg, 0);
     const todayShotCount = todayShots.reduce((sum, s) =>
         sum + (SHOTS_PER_BASKET[s.basket] || 2), 0);
@@ -289,7 +315,7 @@ export function computeCaffeine(shots: ShotLog[], entries: CaffeineEntry[] = [])
     const weekEntries = entries.filter(e => new Date(e.timestamp) >= weekAgo);
 
     const weekCaffeine =
-        weekShots.reduce((sum, s) => sum + caffeineForShot(s), 0) +
+        weekShots.reduce((sum, s) => sum + caffeineForShot(s, isDecaf(s.beanName)), 0) +
         weekEntries.reduce((sum, e) => sum + e.mg, 0);
     const avgDaily = Math.round(weekCaffeine / 7);
     const weekShotCount = weekShots.reduce((sum, s) =>

@@ -46,6 +46,7 @@ export default function BeanLibraryModal({
     const [flavorNotes, setFlavorNotes] = useState('');
     const [bagSize, setBagSize] = useState('');
     const [unloggedGrams, setUnloggedGrams] = useState('');
+    const [isDecaf, setIsDecaf] = useState(false);
     const [pricePaid, setPricePaid] = useState('');
     const [editing, setEditing] = useState<BeanProfile | null>(null);
     const modalRef = useFocusTrap<HTMLDivElement>();
@@ -71,6 +72,7 @@ export default function BeanLibraryModal({
         setFlavorNotes('');
         setBagSize('');
         setUnloggedGrams('');
+        setIsDecaf(false);
         setPricePaid('');
         setEditing(null);
     };
@@ -88,6 +90,7 @@ export default function BeanLibraryModal({
         setFlavorNotes(bean.flavorNotes ?? '');
         setBagSize(bean.bagSizeGrams?.toString() ?? '');
         setUnloggedGrams(bean.unloggedGrams?.toString() ?? '');
+        setIsDecaf(bean.isDecaf === true);
         setPricePaid(bean.pricePaid?.toString() ?? '');
     };
 
@@ -96,6 +99,7 @@ export default function BeanLibraryModal({
         const inventory = {
             bagSizeGrams: bagSize ? parseFloat(bagSize) : undefined,
             unloggedGrams: unloggedGrams ? parseFloat(unloggedGrams) : undefined,
+            isDecaf: isDecaf || undefined,
             pricePaid: pricePaid ? parseFloat(pricePaid) : undefined,
         };
         if (editing) {
@@ -311,6 +315,23 @@ export default function BeanLibraryModal({
                                 />
                             </div>
                         </div>
+                        <div className="form-group">
+                            <label className="bean-form__check" htmlFor="bean-decaf">
+                                <input
+                                    id="bean-decaf"
+                                    type="checkbox"
+                                    checked={isDecaf}
+                                    onChange={(e) => setIsDecaf(e.target.checked)}
+                                />
+                                <span>Decaffeinated</span>
+                            </label>
+                            <p className="form-hint">
+                                Decaf is not caffeine-free, but close: brews from this bean
+                                count at roughly a thirtieth of the usual caffeine, in the
+                                bedtime forecast and the lifetime total alike.
+                            </p>
+                        </div>
+
                         <div className="form-group">
                             <label className="form-label" htmlFor="bean-unlogged">Drunk without logging (g)</label>
                             <input

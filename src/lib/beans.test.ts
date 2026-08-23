@@ -7,6 +7,8 @@ import {
     isDialedIn,
     activeShots,
     inactiveBeanNames,
+    isDecafBean,
+    decafLookup,
 } from './beans';
 import type { ShotLog, BeanProfile } from '../types';
 
@@ -194,5 +196,36 @@ describe('activeShots', () => {
 
     it('matches bean names case-insensitively', () => {
         expect(inactiveBeanNames([bean('Ethiopia', false)]).has('ethiopia')).toBe(true);
+    });
+});
+
+describe('decaf', () => {
+    const bean = (over: Partial<BeanProfile>): BeanProfile => ({
+        id: '1', name: 'Ethiopia', isActive: true, createdAt: new Date(), ...over,
+    });
+
+    it('reads the flag from the bean, matching the name case-insensitively', () => {
+        const beans = [bean({ name: 'Velours Noir (Décaf)', isDecaf: true })];
+        expect(isDecafBean('velours noir (décaf)', beans)).toBe(true);
+        expect(isDecafBean('  Velours Noir (Décaf)  ', beans)).toBe(true);
+    });
+
+    it('treats an unknown or unflagged bean as regular', () => {
+        expect(isDecafBean('Mystery', [bean({})])).toBe(false);
+        expect(isDecafBean('Ethiopia', [bean({})])).toBe(false);
+        expect(isDecafBean('', [bean({ isDecaf: true })])).toBe(false);
+    });
+
+    it('does not infer decaf from the name alone', () => {
+        // The word in a bean's name is not a flag; only the flag is.
+        expect(isDecafBean('Sans Caféine (Décaf)', [bean({ name: 'Sans Caféine (Décaf)' })])).toBe(false);
+    });
+
+    it('builds a lookup that agrees with the single check', () => {
+        const beans = [bean({ name: 'Brume (décaf)', isDecaf: true }), bean({ id: '2', name: 'Kirinyaga' })];
+        const lookup = decafLookup(beans);
+        for (const n of ['Brume (décaf)', 'Kirinyaga', 'Unknown']) {
+            expect(lookup(n)).toBe(isDecafBean(n, beans));
+        }
     });
 });

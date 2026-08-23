@@ -9,6 +9,14 @@ above that heading.
 ## [Unreleased]
 
 ### Added
+- **Decaf.** A bean can be marked decaffeinated, and brews from it count at
+  roughly a thirtieth of the usual caffeine — in the bedtime forecast, the daily
+  and weekly figures, and the lifetime total. Nothing in the app knew what decaf
+  was before, so a decaf espresso counted the same 110 mg as a regular one and
+  an evening cup could read as pushing you over your bedtime target. The flag
+  lives on the bean, not the shot, so marking a bag fixes its history too.
+  Decaf is not caffeine-free: the standard removes about 97%, and the remainder
+  is counted rather than rounded away.
 - **Half-star scores from the history.** Each star is two targets: its left half
   sets the half step, its right half the whole one.
 - **Strength and score can be filled in from the history too.** A shot logged
