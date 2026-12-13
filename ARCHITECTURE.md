@@ -165,9 +165,10 @@ purge first. `SuggestedSettings.advice` carries that, separately from `reason`.
 **Filter keeps temperature as a real lever**, since its order is grind, then
 temperature, then ratio and agitation.
 
-A bean with no history on the current method gets the documented starting point
-for its roast level instead. Without a roast level there is no starting point
-and the card says so rather than guessing.
+A bean with no espresso history gets one standard starting point instead,
+whatever its roast: 17.5 g in, 36 g out, grind 22, 30 s (`ESPRESSO_START`). It is
+offered as a card with an *Apply to form* button rather than filled in, and the
+engine takes over as soon as the first shot is rated.
 
 - **Grind is the primary lever**, moving 1 step for Sour/Bitter and 3 for
   Very Sour/Very Bitter. Those step sizes are deliberately **not** scaled to the
@@ -303,7 +304,7 @@ crisp.
 
 ## Testing
 
-305 tests across 16 files, all in `src/lib`, all in a `node` environment.
+333 tests across 17 files, all in `src/lib`, all in a `node` environment.
 
 Notable guards worth not deleting:
 

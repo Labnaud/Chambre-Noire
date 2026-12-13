@@ -154,16 +154,8 @@ describe('espresso step 3: body, once taste is balanced', () => {
 });
 
 describe('starting points', () => {
-    it('matches the documented row for each roast level', () => {
-        expect(getEspressoStartingPoint('Light')).toEqual({ doseIn: 18, doseOut: 36, grind: [13, 18], time: [28, 32] });
-        expect(getEspressoStartingPoint('Medium')).toEqual({ doseIn: 18, doseOut: 36, grind: [18, 23], time: [28, 32] });
-        expect(getEspressoStartingPoint('Medium-Dark')).toEqual({ doseIn: 17.5, doseOut: 35, grind: [20, 25], time: [27, 30] });
-        expect(getEspressoStartingPoint('Dark')).toEqual({ doseIn: 17, doseOut: 34, grind: [23, 28], time: [25, 30] });
-    });
-
-    // Never invent: no roast level means no starting point.
-    it('returns nothing without a roast level', () => {
-        expect(getEspressoStartingPoint(undefined)).toBeNull();
+    it('starts every new espresso bean at 17.5g in, 36g out, grind 22, 30s', () => {
+        expect(getEspressoStartingPoint()).toEqual({ doseIn: 17.5, doseOut: 36, grind: 22, time: 30 });
     });
 
     it('nudges grind for very fresh and very old beans', () => {

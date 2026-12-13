@@ -1,6 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
     getDaysSinceRoast,
+    repurchaseLabel,
+    isRepurchaseOpen,
+    sweetSpotPrompt,
     getFreshnessStatus,
     getUniqueBeans,
     getFreshnessAlert,
@@ -227,5 +230,43 @@ describe('decaf', () => {
         for (const n of ['Brume (décaf)', 'Kirinyaga', 'Unknown']) {
             expect(lookup(n)).toBe(isDecafBean(n, beans));
         }
+    });
+});
+
+describe('buy again at the sweet spot', () => {
+    const b = (over: Partial<BeanProfile> = {}): BeanProfile => ({
+        id: 'b', name: 'Guji', isActive: true, createdAt: new Date(), ...over,
+    });
+
+    it('shows the stored Mixed as Maybe', () => {
+        expect(repurchaseLabel('Mixed')).toBe('Maybe');
+        expect(repurchaseLabel('Yes')).toBe('Yes');
+        expect(repurchaseLabel('No')).toBe('No');
+    });
+
+    it('keeps asking until the answer is Yes or No', () => {
+        expect(isRepurchaseOpen(undefined)).toBe(true);
+        expect(isRepurchaseOpen(b())).toBe(true);
+        expect(isRepurchaseOpen(b({ repurchase: 'Mixed' }))).toBe(true);
+        expect(isRepurchaseOpen(b({ repurchase: 'Yes' }))).toBe(false);
+        expect(isRepurchaseOpen(b({ repurchase: 'No' }))).toBe(false);
+    });
+
+    it('asks both for a bean not in the library yet', () => {
+        expect(sweetSpotPrompt(undefined, 'Espresso')).toEqual({ askNotes: true, askRepurchase: true });
+    });
+
+    it('still asks buy again once the tasting note for this method exists', () => {
+        const noted = b({ methodNotes: { Espresso: 'cocoa' } });
+        expect(sweetSpotPrompt(noted, 'Espresso')).toEqual({ askNotes: false, askRepurchase: true });
+    });
+
+    it('asks only for the note once buy again is settled', () => {
+        expect(sweetSpotPrompt(b({ repurchase: 'No' }), 'V60')).toEqual({ askNotes: true, askRepurchase: false });
+    });
+
+    it('asks nothing when both are settled', () => {
+        const done = b({ repurchase: 'Yes', methodNotes: { Espresso: 'cocoa' } });
+        expect(sweetSpotPrompt(done, 'Espresso')).toBeNull();
     });
 });

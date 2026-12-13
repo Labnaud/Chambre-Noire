@@ -1,6 +1,6 @@
 import type { FormEvent } from 'react';
 import type { ShotLog, BeanProfile, Rating } from '../../types';
-import type { SuggestedSettings } from '../../lib/suggestions';
+import type { SuggestedSettings, StartingPoint } from '../../lib/suggestions';
 import type { useShotForm } from '../../hooks/useShotForm';
 import type { useBeanAutocomplete } from '../../hooks/useBeanAutocomplete';
 import { profileFor } from '../../lib/brew';
@@ -39,8 +39,9 @@ interface ShotFormProps {
     ratingConfig: Record<Rating, { icon: () => React.JSX.Element; colorClass: string }>;
     ratingColors: Record<Rating, string>;
     onApplySuggestion: () => void;
-    onApplyStartingPoint: (doseIn: number, doseOut: number, grind: number) => void;
+    onApplyStartingPoint: (point: StartingPoint) => void;
     onUpdateBean: (bean: BeanProfile) => void;
+    onFinishBag: (bean: BeanProfile) => void;
 }
 
 export default function ShotForm({
@@ -65,6 +66,7 @@ export default function ShotForm({
     onApplySuggestion,
     onApplyStartingPoint,
     onUpdateBean,
+    onFinishBag,
 }: ShotFormProps) {
     // The roaster's own description of the bean in the form, matched the same
     // way Smart Barista matches it.
@@ -97,6 +99,7 @@ export default function ShotForm({
             />
 
             <SmartBarista
+                onFinishBag={onFinishBag}
                 beanName={form.beanName}
                 method={form.method}
                 beans={beans}

@@ -1,4 +1,4 @@
-import type { ShotLog, BeanProfile, BrewMethod } from '../types';
+import type { ShotLog, BeanProfile, BrewMethod, Repurchase } from '../types';
 
 export function getDaysSinceRoast(roastDate: string | undefined): number | null {
     if (!roastDate) return null;
@@ -101,4 +101,40 @@ export function decafLookup(beans: BeanProfile[]): (beanName: string) => boolean
         beans.filter(b => b.isDecaf).map(b => b.name.trim().toLowerCase()),
     );
     return (beanName: string) => decaf.has(beanName.trim().toLowerCase());
+}
+
+/**
+ * The "buy again?" answer as it is shown. Stored as 'Mixed' because that is
+ * what existing libraries and backups already hold; renaming the stored value
+ * would invalidate them on load. On screen it is Maybe, the answer that keeps
+ * the question open.
+ */
+export function repurchaseLabel(answer: Repurchase): string {
+    return answer === 'Mixed' ? 'Maybe' : answer;
+}
+
+/**
+ * Whether "buy again?" still needs asking. Yes and No are settled for good;
+ * Maybe, or no answer at all, is asked again at the next sweet spot.
+ */
+export function isRepurchaseOpen(bean: BeanProfile | undefined): boolean {
+    return bean?.repurchase === undefined || bean.repurchase === 'Mixed';
+}
+
+export interface SweetSpotPrompt {
+    /** First sweet spot on this method with no tasting note saved yet. */
+    askNotes: boolean;
+    askRepurchase: boolean;
+}
+
+/**
+ * What to ask when a brew lands on Balanced. The tasting note is per method;
+ * the buy-again question is per bean, so it can come up on a method whose
+ * note is already written. Null when there is nothing to ask. A bean that is
+ * not in the library yet gets both, since saving the answers creates it.
+ */
+export function sweetSpotPrompt(bean: BeanProfile | undefined, method: BrewMethod): SweetSpotPrompt | null {
+    const askNotes = !bean?.methodNotes?.[method]?.trim();
+    const askRepurchase = isRepurchaseOpen(bean);
+    return askNotes || askRepurchase ? { askNotes, askRepurchase } : null;
 }

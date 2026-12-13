@@ -6,6 +6,30 @@ provenance; none of that numbering carries over, so the same number appears
 twice in this file with different dates. Chambre Noire's releases are the ones
 above that heading.
 
+## [1.6.0] - 2026-12-13
+
+### Added
+- **Bag finished.** A bag drunk without the app can be closed out from the bean
+  in the library or from Smart Barista. What was left counts as coffee drunk
+  without logging, so it reaches the statistics and the bag reads empty, and
+  the bean leaves rotation. The amount is prefilled from the bag size and the
+  logged doses, stays editable, and is asked for when there is no bag size.
+- **Buy again? at the sweet spot.** Reaching Balanced asks whether you would buy
+  the bean again, alongside the tasting note. Yes and No are kept and never
+  asked again; Maybe asks again at the next sweet spot. Rating a shot Balanced
+  from the history now asks too, since a shot logged before it was drunk only
+  reaches its sweet spot then.
+
+### Changed
+- **One espresso starting point for every new bean**: 17.5 g in, 36 g out,
+  grind 22, 30 s, whatever the roast. The per-roast table pointed somewhere
+  other than where dialling in actually starts, and offered nothing to a bean
+  with no roast level. Applying it now loads the time as well.
+- **The bean library opens on the list.** Adding or editing a bean is its own
+  screen, instead of a form beside the list that on a phone sat above it.
+- The buy-again answer previously shown as *Mixed* now reads *Maybe*. The
+  stored value is unchanged, so existing libraries and backups still load.
+
 ## [1.5.0] - 2026-08-23
 
 ### Added

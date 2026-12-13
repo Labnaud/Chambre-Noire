@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getBeanInventory, DEFAULT_DOSE_G } from './inventory';
+import { getBeanInventory, DEFAULT_DOSE_G, gramsLeftInBag, finishBag } from './inventory';
 import type { BeanProfile, ShotLog } from '../types';
 
 const bean = (over: Partial<BeanProfile> = {}): BeanProfile => ({
@@ -88,5 +88,41 @@ describe('coffee drunk without a brew record', () => {
         const withNegative = getBeanInventory(bean({ bagSizeGrams: 300, unloggedGrams: -50 }), []);
         const withNone = getBeanInventory(bean({ bagSizeGrams: 300 }), []);
         expect(withNegative?.gramsLeft).toBe(withNone?.gramsLeft);
+    });
+});
+
+describe('finishing a bag', () => {
+    it('offers what is left in the bag', () => {
+        const b = bean({ bagSizeGrams: 250, unloggedGrams: 10 });
+        expect(gramsLeftInBag(b, [shot({ doseIn: 18 }), shot({ doseIn: 17.5 })])).toBe(204.5);
+    });
+
+    it('has nothing to offer without a bag size', () => {
+        expect(gramsLeftInBag(bean(), [shot()])).toBeNull();
+    });
+
+    it('counts the rest as drunk, adding to what was already unlogged, and retires the bean', () => {
+        const done = finishBag(bean({ bagSizeGrams: 250, unloggedGrams: 10 }), 204.5);
+        expect(done.unloggedGrams).toBe(214.5);
+        expect(done.isActive).toBe(false);
+    });
+
+    it('leaves the bag reading empty afterwards', () => {
+        const shots = [shot({ doseIn: 18 })];
+        const b = bean({ bagSizeGrams: 250 });
+        const inv = getBeanInventory(finishBag(b, gramsLeftInBag(b, shots)!), shots);
+        expect(inv?.gramsLeft).toBe(0);
+        expect(inv?.isEmpty).toBe(true);
+    });
+
+    it('still retires the bean when nothing was left, without inventing grams', () => {
+        const done = finishBag(bean(), 0);
+        expect(done.unloggedGrams).toBeUndefined();
+        expect(done.isActive).toBe(false);
+    });
+
+    it('ignores a negative or non-numeric amount', () => {
+        expect(finishBag(bean({ unloggedGrams: 30 }), -5).unloggedGrams).toBe(30);
+        expect(finishBag(bean({ unloggedGrams: 30 }), Number.NaN).unloggedGrams).toBe(30);
     });
 });

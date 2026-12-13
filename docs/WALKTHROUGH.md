@@ -178,8 +178,8 @@ Six themes, all driven by CSS custom properties, so the whole interface repaints
 from one set of tokens.
 
 This one also shows what happens with **no history to learn from**. Guji Highland
-has only ever been brewed as V60, so asking for an espresso gets a starting point
-derived from its roast level rather than a suggestion — plus a freshness note,
+has only ever been brewed as V60, so asking for an espresso gets the standard
+starting point rather than a suggestion — plus a freshness note,
 because a bean under two weeks off roast wants a coarser grind than the same bean
 a month later. The starred V60 recipe still shows at the top as the bean's target.
 

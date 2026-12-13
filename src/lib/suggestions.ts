@@ -1,4 +1,4 @@
-import type { Rating, ShotLog, RoastLevel, Strength } from '../types';
+import type { Rating, ShotLog, Strength } from '../types';
 import { GRIND_MIN, GRIND_MAX, TARGET_STRENGTH } from '../constants';
 import { profileFor } from './brew';
 
@@ -247,27 +247,27 @@ export function getSuggestedSettings(lastShot: ShotLog | null | undefined): Sugg
 }
 
 /* ------------------------------------------------------------------ *
- * Starting points for a bean with no history.
- * Never invented: without a roast level there is no starting point.
+ * Starting point for a bean with no history on espresso.
  * ------------------------------------------------------------------ */
 
 export interface StartingPoint {
     doseIn: number;
     doseOut: number;
-    grind: [number, number];
-    time: [number, number];
+    grind: number;
+    time: number; // seconds
 }
 
-const ESPRESSO_START: Record<RoastLevel, StartingPoint> = {
-    'Light': { doseIn: 18, doseOut: 36, grind: [13, 18], time: [28, 32] },
-    'Medium': { doseIn: 18, doseOut: 36, grind: [18, 23], time: [28, 32] },
-    'Medium-Dark': { doseIn: 17.5, doseOut: 35, grind: [20, 25], time: [27, 30] },
-    'Dark': { doseIn: 17, doseOut: 34, grind: [23, 28], time: [25, 30] },
-};
+/**
+ * One recipe for every new bean, whatever its roast. The per-roast table this
+ * replaced kept sending a first shot somewhere other than where dialling in
+ * actually starts on this grinder, and gave nothing at all to a bean with no
+ * roast level. A known start costs one shot to correct from; the engine takes
+ * over as soon as that shot is rated.
+ */
+export const ESPRESSO_START: StartingPoint = { doseIn: 17.5, doseOut: 36, grind: 22, time: 30 };
 
-export function getEspressoStartingPoint(roastLevel: RoastLevel | undefined): StartingPoint | null {
-    if (!roastLevel) return null;
-    return ESPRESSO_START[roastLevel] ?? null;
+export function getEspressoStartingPoint(): StartingPoint {
+    return ESPRESSO_START;
 }
 
 /** Bean-age nudge off the starting grind, from the bean-context table. */
