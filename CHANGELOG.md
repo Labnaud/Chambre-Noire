@@ -6,7 +6,7 @@ provenance; none of that numbering carries over, so the same number appears
 twice in this file with different dates. Chambre Noire's releases are the ones
 above that heading.
 
-## [Unreleased]
+## [1.6.0] - 2026-12-13
 
 ### Added
 - **Bag finished.** A bag drunk without the app can be closed out from the bean
