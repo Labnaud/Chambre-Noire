@@ -5,6 +5,7 @@ import { generateId } from './lib/format';
 import { LAST_BACKUP_KEY, backupState, shouldNudge, nudgeMessage } from './lib/backupReminder';
 import { getLogMessage } from './lib/milestones';
 import { getSuggestedSettings } from './lib/suggestions';
+import type { StartingPoint } from './lib/suggestions';
 import { getMaintenanceAlerts } from './lib/maintenance';
 import { RATINGS, RATING_COLORS, BALANCED_RATING_INDEX, GRIND_MIN, GRIND_MAX, STRENGTHS } from './constants';
 import { useToast, useConfirm, useShots, useBeans, useFavorites, useTheme, useShotForm, useKeyboardShortcuts, useBeanAutocomplete, useMaintenance, useScrollLock, useIntake, useCaffeinePrefs, useCaffeineExclusions } from './hooks';
@@ -168,11 +169,13 @@ function App() {
       s.timestamp.getTime() > latest.timestamp.getTime() ? s : latest);
   })();
 
-  // A documented starting point for a bean with no history yet.
-  const applyStartingPoint = (doseIn: number, doseOut: number, grind: number) => {
+  // The standard starting point for a bean with no history yet. The time is
+  // part of the recipe, so it loads with the rest of it.
+  const applyStartingPoint = ({ doseIn, doseOut, grind, time }: StartingPoint) => {
     form.setGrindSize(grind);
     form.setDoseIn(String(doseIn));
     form.setDoseOut(String(doseOut));
+    form.setManualTimerValue(String(time));
     showToast('Starting point loaded', 'success');
   };
 

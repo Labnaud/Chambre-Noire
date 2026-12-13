@@ -49,7 +49,8 @@ and why, illustrated with synthetic demo data.
   toward the sweet spot is visible
 - The form fills itself when you pick a bean, and a dialled-in brew can be
   logged again in one tap without opening the form
-- Roast-based starting points for a bean with no history, with a freshness note
+- A standard espresso starting point (17.5 g in, 36 g out, grind 22, 30 s) for
+  a bean with no history, with a freshness note
 - Best dial-in recall per bean, and a grind-over-time trend sparkline
 - Ratio labels (ristretto / normale / lungo) for espresso-style pulls
 - Fixed V60 protocols (2 pours, 5 pours, iced) with per-dose pour schedules

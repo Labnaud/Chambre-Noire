@@ -6035,25 +6035,6 @@ textarea:focus-visible {
   line-height: 1.45;
 }
 
-.starting-point--unknown {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.55rem;
-  font-size: var(--text-sm);
-  color: var(--color-muted);
-}
-
-.starting-point--unknown strong {
-  color: var(--color-cream);
-  display: block;
-  margin-bottom: 0.2rem;
-}
-
-.starting-point--unknown p {
-  margin: 0;
-  line-height: 1.45;
-}
-
 .suggested-settings__advice {
   display: flex;
   align-items: flex-start;

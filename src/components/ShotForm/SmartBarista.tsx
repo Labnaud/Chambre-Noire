@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { BeanProfile, ShotLog, Rating, BrewMethod } from '../../types';
-import type { SuggestedSettings } from '../../lib/suggestions';
+import type { SuggestedSettings, StartingPoint } from '../../lib/suggestions';
 import { getFreshnessAlert, getDaysSinceRoast } from '../../lib/beans';
 import { getBeanInventory } from '../../lib/inventory';
 import { getEspressoStartingPoint, getFreshnessGrindNote, getBaristaTip } from '../../lib/suggestions';
@@ -22,7 +22,7 @@ interface SmartBaristaProps {
     onApply: () => void;
     repeatRecipe: ShotLog | null;
     onLogAgain: () => void;
-    onApplyStartingPoint: (doseIn: number, doseOut: number, grind: number) => void;
+    onApplyStartingPoint: (point: StartingPoint) => void;
 }
 
 // Sits inside the form between the brew shape and the dials: by this point the
@@ -42,9 +42,8 @@ export default function SmartBarista({
     const showInventory = inventory !== null && (inventory.isLow || inventory.isEmpty);
 
     // With no history for this bean on this method there is nothing to learn
-    // from, so fall back to the documented starting point for its roast.
+    // from, so fall back to the standard starting point.
     const isEspresso = profileFor(method).ratioStyle === 'espresso';
-    const startingPoint = isEspresso ? getEspressoStartingPoint(profile?.roastLevel) : null;
     const showStartingPoint = isEspresso && lastShot === null && beanName.trim() !== '';
 
     /**
@@ -130,9 +129,7 @@ export default function SmartBarista({
 
             {showStartingPoint && (
                 <StartingPointCard
-                    beanName={beanName}
-                    roastLevel={profile?.roastLevel}
-                    startingPoint={startingPoint}
+                    startingPoint={getEspressoStartingPoint()}
                     freshnessNote={getFreshnessGrindNote(getDaysSinceRoast(profile?.roastDate))}
                     onApply={onApplyStartingPoint}
                 />
