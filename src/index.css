@@ -5788,12 +5788,16 @@ textarea:focus-visible {
 
 .smart-barista__badges {
   display: flex;
-  /* nowrap + no shrink together: as a flex item this box would otherwise be
-     squeezed below its content width and the badges would stack inside it,
-     which reads as a second row even when the header has room to spare. When
-     there genuinely is not room, the header wraps the whole group instead. */
-  flex-wrap: nowrap;
-  flex-shrink: 0;
+  /* The header wraps the whole group under the title first, since a flex line
+     breaks on the group's full width before anything shrinks. Only when the
+     group is alone on its line and still too wide do the badges wrap among
+     themselves. They used to be nowrap and unshrinkable, which with four
+     badges (Fading, Low bag, Over-extracted, Bag finished) made the row wider
+     than a phone and zoomed the whole page out. */
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  flex: 0 1 auto;
+  min-width: 0;
   gap: 0.3rem;
   margin-left: auto;
 }
