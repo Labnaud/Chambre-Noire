@@ -6227,6 +6227,42 @@ textarea:focus-visible {
   color: var(--color-bitter-text);
 }
 
+/* Buy again? at the sweet spot: three equal buttons, one tap each. */
+.repurchase-choice {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.repurchase-choice__btn {
+  min-height: 44px;
+  border: 1px solid var(--color-mocha);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-cream);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-base);
+}
+
+.repurchase-choice__btn--on {
+  border-color: var(--color-caramel);
+  background: color-mix(in srgb, var(--color-caramel) 18%, transparent);
+}
+
+.repurchase-choice__btn--yes.repurchase-choice__btn--on {
+  border-color: var(--color-balanced);
+  background: color-mix(in srgb, var(--color-balanced) 22%, transparent);
+  color: var(--color-balanced);
+}
+
+.repurchase-choice__btn--no.repurchase-choice__btn--on {
+  border-color: var(--color-very-bitter);
+  background: color-mix(in srgb, var(--color-very-bitter) 22%, transparent);
+  color: var(--color-bitter-text);
+}
+
 /* Shot history: give each row room to breathe. The bean name is the anchor,
    so it gets space beneath it rather than sitting flush against the meta line. */
 .history-item {

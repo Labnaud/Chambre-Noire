@@ -56,7 +56,9 @@ and why, illustrated with synthetic demo data.
 - Fixed V60 protocols (2 pours, 5 pours, iced) with per-dose pour schedules
 
 **Tracking**
-- Bean library with roast-date freshness, bag inventory and cost per shot
+- Bean library with roast-date freshness, bag inventory and cost per shot, and
+  a *Bag finished* button for a bag drunk without the app
+- A *Buy again?* question at a bean's sweet spot, asked until it is Yes or No
 - Caffeine forecast using a half-life pharmacokinetic model, with a bedtime
   target and a decay curve; entries are editable and excludable
 - Rankings by bean, roaster, variety and origin, and median shots to dial in
@@ -99,7 +101,7 @@ npm run dev      # Vite dev server on http://localhost:5173
 | Command | What it does |
 |---|---|
 | `npm run dev` | Dev server with hot reload |
-| `npm test` | Vitest suite (305 tests) |
+| `npm test` | Vitest suite (333 tests) |
 | `npm run lint` | ESLint |
 | `npm run build` | Type-check, then production build |
 | `npm run preview` | Serve the production build locally |

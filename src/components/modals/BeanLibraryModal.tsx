@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { BeanProfile, BrewMethod, ProcessMethod, RoastLevel, Repurchase, ShotLog } from '../../types';
 import { PROCESS_METHODS, ROAST_LEVELS, REPURCHASE_OPTIONS } from '../../constants';
 import { generateId } from '../../lib/format';
-import { getDaysSinceRoast, getFreshnessStatus } from '../../lib/beans';
+import { getDaysSinceRoast, getFreshnessStatus, repurchaseLabel } from '../../lib/beans';
 import { getBeanInventory } from '../../lib/inventory';
 import { getBestDialIn, getDialInProgression } from '../../lib/dialIn';
 import { useFocusTrap } from '../../hooks';
@@ -284,7 +284,7 @@ export default function BeanLibraryModal({
                                         >
                                             <option value="">Not decided</option>
                                             {REPURCHASE_OPTIONS.map((r) => (
-                                                <option key={r} value={r}>{r}</option>
+                                                <option key={r} value={r}>{repurchaseLabel(r)}</option>
                                             ))}
                                         </select>
                                         <Icons.ChevronDown />
@@ -409,7 +409,7 @@ export default function BeanLibraryModal({
                                                     )}
                                                     {bean.repurchase && (
                                                         <span className={`bean-card__repurchase bean-card__repurchase--${bean.repurchase.toLowerCase()}`}>
-                                                            {bean.repurchase === 'Yes' ? 'Buy again' : bean.repurchase === 'No' ? "Won't rebuy" : 'Mixed'}
+                                                            {bean.repurchase === 'Yes' ? 'Buy again' : bean.repurchase === 'No' ? "Won't rebuy" : 'Maybe rebuy'}
                                                         </span>
                                                     )}
                                                     {bean.flavorNotes && (

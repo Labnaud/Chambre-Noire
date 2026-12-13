@@ -25,7 +25,7 @@ import ShotComparison from './components/ShotComparison';
 import { RATING_COLOR_CLASS } from './lib/ratings';
 import { saveStorageValue } from './lib/storage';
 import { getRecentShotsForBean } from './lib/shots';
-import { activeShots, inactiveBeanNames, decafLookup } from './lib/beans';
+import { activeShots, inactiveBeanNames, decafLookup, sweetSpotPrompt } from './lib/beans';
 import { profileFor } from './lib/brew';
 import type { BrewMethod } from './types';
 
@@ -62,7 +62,10 @@ function App() {
   } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [showCaffeine, setShowCaffeine] = useState(false);
-  const [sweetSpot, setSweetSpot] = useState<{ bean: BeanProfile | undefined; beanName: string; method: BrewMethod } | null>(null);
+  const [sweetSpot, setSweetSpot] = useState<{
+    bean: BeanProfile | undefined; beanName: string; method: BrewMethod;
+    askNotes: boolean; askRepurchase: boolean;
+  } | null>(null);
   const [beanFilter, setBeanFilter] = useState<string>('');
   const [notesSearch, setNotesSearch] = useState<string>('');
   const [showHistoryModal, setShowHistoryModal] = useState(false);
@@ -331,8 +334,28 @@ function App() {
     showToast(note, 'success');
   };
 
-  const rateShot = (shotId: string, rating: Rating) =>
+  /**
+   * A brew landed on Balanced: ask for the method's tasting note if it has
+   * none, and whether to buy the bean again if that is still open. Called from
+   * logging and from rating in the history alike, since a shot logged before it
+   * was drunk reaches its sweet spot only when it is rated later.
+   */
+  const promptSweetSpot = (beanName: string, method: BrewMethod) => {
+    const key = beanName.toLowerCase();
+    const bean = beans.find(b => b.name.toLowerCase() === key);
+    const ask = sweetSpotPrompt(bean, method);
+    // The bean does not need to be in the library yet: typing a name into
+    // the form is the normal flow, and saving the answers creates the bean.
+    if (ask) setSweetSpot({ bean, beanName, method, ...ask });
+  };
+
+  const rateShot = (shotId: string, rating: Rating) => {
+    const shot = shots.find(s => s.id === shotId);
     assessShot(shotId, { rating }, `Rated ${rating}`);
+    if (shot && rating === 'Balanced' && shot.rating !== 'Balanced') {
+      promptSweetSpot(shot.beanName, shot.method);
+    }
+  };
 
   const setShotStrength = (shotId: string, strength: Strength) =>
     assessShot(shotId, { strength }, `Strength: ${STRENGTHS.find(s => s.value === strength)?.label ?? strength}`);
@@ -526,18 +549,7 @@ function App() {
     addShot(newShot);
     setJustLoggedId(newShot.id);
 
-    // First Balanced shot for this bean on this method: the profile is now
-    // established, so this is the moment its flavour note means something.
-    if (newShot.rating === 'Balanced') {
-      const key = newShot.beanName.toLowerCase();
-      const profile = beans.find(b => b.name.toLowerCase() === key);
-      const alreadyNoted = profile?.methodNotes?.[newShot.method]?.trim();
-      // The bean does not need to be in the library yet: typing a name into
-      // the form is the normal flow, and saving the note creates the bean.
-      if (!alreadyNoted) {
-        setSweetSpot({ bean: profile, beanName: newShot.beanName, method: newShot.method });
-      }
-    }
+    if (newShot.rating === 'Balanced') promptSweetSpot(newShot.beanName, newShot.method);
     const beanShots = shots.filter(s => s.beanName.toLowerCase() === newShot.beanName.toLowerCase()).length + 1;
     form.reset();
     autocomplete.closeSuggestions();
@@ -670,38 +682,6 @@ function App() {
           />
         </div>
       </div>
-
-      {sweetSpot && (
-        <TastingNotesModal
-          bean={sweetSpot.bean}
-          beanName={sweetSpot.beanName}
-          method={sweetSpot.method}
-          onSkip={() => setSweetSpot(null)}
-          onSave={(notes) => {
-            const existing = sweetSpot.bean;
-            const methodNotes = { ...(existing?.methodNotes ?? {}) };
-            if (notes) methodNotes[sweetSpot.method] = notes;
-            if (existing) {
-              updateBean({ ...existing, methodNotes });
-            } else {
-              addBean({
-                id: generateId(),
-                name: sweetSpot.beanName,
-                methodNotes,
-                isActive: true,
-                createdAt: new Date(),
-              });
-            }
-            setSweetSpot(null);
-            showToast(
-              existing
-                ? `Saved how ${sweetSpot.beanName} tastes as ${sweetSpot.method}`
-                : `Added ${sweetSpot.beanName} to your Bean Library`,
-              'success',
-            );
-          }}
-        />
-      )}
 
       <ShotDetailModal
         shot={selectedShot}
@@ -868,6 +848,49 @@ function App() {
         onClear={() => setCompareShots([null, null])}
         onRemoveAt={(idx) => setCompareShots(prev => idx === 0 ? [null, prev[1]] : [prev[0], null])}
       />
+      {/* After the shot detail, which a rating from the history leaves open:
+          the prompt has to sit on top of it. */}
+      {sweetSpot && (
+        <TastingNotesModal
+          bean={sweetSpot.bean}
+          beanName={sweetSpot.beanName}
+          method={sweetSpot.method}
+          askNotes={sweetSpot.askNotes}
+          askRepurchase={sweetSpot.askRepurchase}
+          onSkip={() => setSweetSpot(null)}
+          onSave={({ notes, repurchase }) => {
+            // Re-read the bean: the library may have changed while the prompt was open.
+            const existing = sweetSpot.bean && beans.find(b => b.id === sweetSpot.bean?.id);
+            const methodNotes = { ...(existing?.methodNotes ?? {}) };
+            if (notes) methodNotes[sweetSpot.method] = notes;
+            const answers = {
+              ...(Object.keys(methodNotes).length > 0 ? { methodNotes } : {}),
+              ...(repurchase ? { repurchase } : {}),
+            };
+            if (existing) {
+              updateBean({ ...existing, ...answers });
+            } else {
+              addBean({
+                id: generateId(),
+                name: sweetSpot.beanName,
+                ...answers,
+                isActive: true,
+                createdAt: new Date(),
+              });
+            }
+            setSweetSpot(null);
+            showToast(
+              !existing
+                ? `Added ${sweetSpot.beanName} to your Bean Library`
+                : notes
+                  ? `Saved how ${sweetSpot.beanName} tastes as ${sweetSpot.method}`
+                  : `Saved for ${sweetSpot.beanName}`,
+              'success',
+            );
+          }}
+        />
+      )}
+
       {finishingBean && (
         <FinishBagModal
           bean={finishingBean}
