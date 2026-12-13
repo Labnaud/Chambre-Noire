@@ -6,6 +6,15 @@ provenance; none of that numbering carries over, so the same number appears
 twice in this file with different dates. Chambre Noire's releases are the ones
 above that heading.
 
+## [1.6.1] - 2026-12-13
+
+### Fixed
+- **Smart Barista no longer zooms the phone page out.** Its status badges were
+  kept on one line and could not shrink, so with four of them (say Fading, Low
+  bag, Over-extracted and Bag finished) the row ran wider than the screen and
+  stretched the page to 473 px on a 390 px phone. The badges now wrap onto a
+  second line when they do not fit.
+
 ## [1.6.0] - 2026-12-13
 
 ### Added
