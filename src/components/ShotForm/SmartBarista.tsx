@@ -23,6 +23,7 @@ interface SmartBaristaProps {
     repeatRecipe: ShotLog | null;
     onLogAgain: () => void;
     onApplyStartingPoint: (point: StartingPoint) => void;
+    onFinishBag: (bean: BeanProfile) => void;
 }
 
 // Sits inside the form between the brew shape and the dials: by this point the
@@ -30,7 +31,7 @@ interface SmartBaristaProps {
 // temperature controls it talks about are directly below it.
 export default function SmartBarista({
     beanName, method, beans, shots, lastShot, suggestion,
-    ratingConfig, ratingColors, onApply, repeatRecipe, onLogAgain, onApplyStartingPoint,
+    ratingConfig, ratingColors, onApply, repeatRecipe, onLogAgain, onApplyStartingPoint, onFinishBag,
 }: SmartBaristaProps) {
     const [openBadge, setOpenBadge] = useState<string | null>(null);
 
@@ -105,7 +106,7 @@ export default function SmartBarista({
                     <Icons.ChefHat /> Smart Barista
                 </h3>
 
-                {badges.length > 0 && (
+                {(badges.length > 0 || profile?.isActive) && (
                     <div className="smart-barista__badges">
                         {badges.map(({ id, label, color, tone, Icon }) => (
                             <button
@@ -121,6 +122,18 @@ export default function SmartBarista({
                                 {label}
                             </button>
                         ))}
+                        {/* The bag can run out between logged brews, so closing it
+                            out sits beside the status of the bean it closes. */}
+                        {profile?.isActive && (
+                            <button
+                                type="button"
+                                className="status-badge status-badge--action"
+                                onClick={() => onFinishBag(profile)}
+                                title={`Mark the ${profile.name} bag as finished`}
+                            >
+                                <Icons.Check /> Bag finished
+                            </button>
+                        )}
                     </div>
                 )}
             </div>

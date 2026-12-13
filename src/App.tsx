@@ -15,6 +15,8 @@ import ShotForm from './components/ShotForm/ShotForm';
 import ConfirmDialog from './components/modals/ConfirmDialog';
 import ShotDetailModal from './components/modals/ShotDetailModal';
 import TastingNotesModal from './components/modals/TastingNotesModal';
+import FinishBagModal from './components/modals/FinishBagModal';
+import { finishBag, gramsLeftInBag } from './lib/inventory';
 import { buildJSONBackup, buildCSV, downloadFile, parseImportFile } from './lib/dataIO';
 import type { ImportResult } from './lib/dataIO';
 import Toast from './components/Toast';
@@ -67,6 +69,7 @@ function App() {
   const [compareShots, setCompareShots] = useState<[string | null, string | null]>([null, null]);
 
   const { confirmDialog, showConfirm, closeConfirm } = useConfirm();
+  const [finishingBean, setFinishingBean] = useState<BeanProfile | null>(null);
   const { toast, showToast, hideToast } = useToast(3000);
   const { shots, addShot, updateShot, deleteShot, replaceAll: setShots } = useShots();
   const { beans, addBean, updateBean, deleteBean, toggleActive, replaceAll: setBeans } = useBeans();
@@ -106,7 +109,7 @@ function App() {
   const anyModalOpen =
     showBrewGuide || showBeanLibrary || showStats || showCaffeine
     || showSettings || showHistoryModal || selectedShot !== null
-    || confirmDialog !== null || sweetSpot !== null;
+    || confirmDialog !== null || sweetSpot !== null || finishingBean !== null;
   useScrollLock(anyModalOpen);
 
   useKeyboardShortcuts({
@@ -122,6 +125,7 @@ function App() {
     onToggleBeanLibrary: () => setShowBeanLibrary(prev => !prev),
     onEscape: () => {
       if (sweetSpot) setSweetSpot(null);
+      else if (finishingBean) setFinishingBean(null);
       else if (confirmDialog) closeConfirm();
       else if (selectedShot) setSelectedShot(null);
       else if (showHistoryModal) setShowHistoryModal(false);
@@ -610,6 +614,7 @@ function App() {
             onApplySuggestion={applySuggestedSettings}
             onApplyStartingPoint={applyStartingPoint}
             onUpdateBean={updateBean}
+            onFinishBag={setFinishingBean}
           onLogAgain={logAgainFromRecipe}
             repeatRecipe={repeatRecipe}
             />
@@ -728,6 +733,7 @@ function App() {
             onUpdate={updateBean}
             onDelete={confirmDeleteBean}
             onToggleActive={toggleActive}
+            onFinishBag={setFinishingBean}
             onApplyDialIn={applyBestDialIn}
             onClose={() => setShowBeanLibrary(false)}
           />
@@ -862,6 +868,24 @@ function App() {
         onClear={() => setCompareShots([null, null])}
         onRemoveAt={(idx) => setCompareShots(prev => idx === 0 ? [null, prev[1]] : [prev[0], null])}
       />
+      {finishingBean && (
+        <FinishBagModal
+          bean={finishingBean}
+          gramsLeft={gramsLeftInBag(finishingBean, shots)}
+          onCancel={() => setFinishingBean(null)}
+          onConfirm={(grams) => {
+            updateBean(finishBag(finishingBean, grams));
+            setFinishingBean(null);
+            showToast(
+              grams > 0
+                ? `${finishingBean.name} finished: ${grams}g counted, bean set inactive`
+                : `${finishingBean.name} set inactive`,
+              'success',
+            );
+          }}
+        />
+      )}
+
       <ConfirmDialog
         dialog={confirmDialog}
         onConfirm={() => {

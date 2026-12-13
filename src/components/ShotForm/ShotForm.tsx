@@ -41,6 +41,7 @@ interface ShotFormProps {
     onApplySuggestion: () => void;
     onApplyStartingPoint: (point: StartingPoint) => void;
     onUpdateBean: (bean: BeanProfile) => void;
+    onFinishBag: (bean: BeanProfile) => void;
 }
 
 export default function ShotForm({
@@ -65,6 +66,7 @@ export default function ShotForm({
     onApplySuggestion,
     onApplyStartingPoint,
     onUpdateBean,
+    onFinishBag,
 }: ShotFormProps) {
     // The roaster's own description of the bean in the form, matched the same
     // way Smart Barista matches it.
@@ -97,6 +99,7 @@ export default function ShotForm({
             />
 
             <SmartBarista
+                onFinishBag={onFinishBag}
                 beanName={form.beanName}
                 method={form.method}
                 beans={beans}
